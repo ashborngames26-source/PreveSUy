@@ -1,12 +1,12 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AuthUser, ContentItem, DataService, DepartmentStat, NationalStat, PublicData, Resource } from './data.service';
+import { AuthUser, ContentItem, DataService, DepartmentStat, NationalStat, NewsItem, PublicData, Resource } from './data.service';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 type NationalDraft = { id: number; year: string; cases: string; rate: string };
 type DepartmentDraft = { id: number; department: string; year: string; cases: string; rate: string };
-type AdminSection = 'national' | 'departments' | 'content' | 'resources' | 'users';
+type AdminSection = 'national' | 'departments' | 'content' | 'resources' | 'news' | 'users';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +36,8 @@ export class AdminComponent {
   protected readonly departmentNames = computed(() => [...new Set(this.departments().map((item) => item.department))].sort((a, b) => a.localeCompare(b, 'es')));
   protected readonly content = computed(() => this.data()?.content ?? []);
   protected readonly resources = computed(() => this.data()?.resources ?? []);
+  protected readonly news = computed(() => this.data()?.news ?? []);
+  protected readonly today = new Date().toLocaleDateString('en-CA');
   protected readonly nationalDrafts = signal<NationalDraft[]>([{ id: 1, year: '', cases: '', rate: '' }]);
   protected readonly departmentDrafts = signal<DepartmentDraft[]>([{ id: 1, department: '', year: '', cases: '', rate: '' }]);
 
@@ -128,6 +130,27 @@ export class AdminComponent {
 
   protected removeResource(id: number): void {
     this.dataService.deleteResource(this.key, id).subscribe((response) => this.complete(response.data, 'Recurso eliminado.'));
+  }
+
+  protected addNews(event: Event): void {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    const fields = new FormData(form);
+    this.dataService.addNews(this.key, String(fields.get('title') ?? ''), String(fields.get('summary') ?? ''), String(fields.get('body') ?? ''), String(fields.get('publishedAt') || this.today)).subscribe({
+      next: (response) => { form.reset(); const date = form.elements.namedItem('publishedAt'); if (date instanceof HTMLInputElement) date.value = this.today; this.complete(response.data, 'Noticia publicada.'); },
+      error: (error: { error?: { message?: string } }) => { const message = error.error?.message ?? 'No se pudo guardar la noticia.'; this.message.set(message); this.showError(message); },
+    });
+  }
+
+  protected updateNews(item: NewsItem, title: string, summary: string, body: string, publishedAt: string): void {
+    this.dataService.saveNews(this.key, { id: item.id, title, summary, body, published_at: publishedAt, active: item.active }).subscribe({
+      next: (response) => this.complete(response.data, 'Noticia actualizada.'),
+      error: (error: { error?: { message?: string } }) => { const message = error.error?.message ?? 'No se pudo actualizar la noticia.'; this.message.set(message); this.showError(message); },
+    });
+  }
+
+  protected removeNews(id: number): void {
+    this.dataService.deleteNews(this.key, id).subscribe((response) => this.complete(response.data, 'Noticia eliminada.'));
   }
 
   protected addNationalDraft(): void { this.nationalDrafts.update((rows) => [...rows, { id: Date.now(), year: '', cases: '', rate: '' }]); }
