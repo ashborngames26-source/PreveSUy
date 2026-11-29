@@ -1,0 +1,13 @@
+{
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PreveSUy",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "PreveSUy: iniciar",
+      "url": "http://127.0.0.1:4200/"
+    }
+  ]
+}
