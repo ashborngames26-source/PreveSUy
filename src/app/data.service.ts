@@ -6,7 +6,8 @@ export type NationalStat = { year: number; cases: number; rate: number | null };
 export type DepartmentStat = { department: string; year: number; cases: number | null; rate: number | null };
 export type ContentItem = { id: number; section: string; title: string; body: string; sort_order: number; active: number };
 export type Resource = { id: number; name: string; phone: string; description: string; priority: string; active: number };
-export type PublicData = { national: NationalStat[]; departments: DepartmentStat[]; content: ContentItem[]; resources: Resource[] };
+export type NewsItem = { id: number; title: string; summary: string; body: string; published_at: string; active: number };
+export type PublicData = { national: NationalStat[]; departments: DepartmentStat[]; content: ContentItem[]; resources: Resource[]; news: NewsItem[] };
 export type AuthUser = { id: number; username: string; displayName: string; role: 'owner' | 'admin'; status: string; approvedAt?: string | null };
 export type UserPage = { users: AuthUser[]; total: number; page: number; pageSize: number };
 
@@ -74,6 +75,18 @@ export class DataService {
 
   deleteResource(key: string, id: number): Observable<{ ok: boolean; data: PublicData }> {
     return this.http.delete<{ ok: boolean; data: PublicData }>(`/api/admin/resources/${id}`, { headers: this.headers(key) });
+  }
+
+  addNews(key: string, title: string, summary: string, body: string, publishedAt: string): Observable<{ ok: boolean; data: PublicData }> {
+    return this.http.post<{ ok: boolean; data: PublicData }>('/api/admin/news', { title, summary, body, publishedAt }, { headers: this.headers(key) });
+  }
+
+  saveNews(key: string, item: Pick<NewsItem, 'id' | 'title' | 'summary' | 'body' | 'published_at' | 'active'>): Observable<{ ok: boolean; data: PublicData }> {
+    return this.http.put<{ ok: boolean; data: PublicData }>(`/api/admin/news/${item.id}`, { title: item.title, summary: item.summary, body: item.body, publishedAt: item.published_at, active: item.active }, { headers: this.headers(key) });
+  }
+
+  deleteNews(key: string, id: number): Observable<{ ok: boolean; data: PublicData }> {
+    return this.http.delete<{ ok: boolean; data: PublicData }>(`/api/admin/news/${id}`, { headers: this.headers(key) });
   }
 
   private headers(key: string): HttpHeaders {

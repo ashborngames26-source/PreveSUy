@@ -16,6 +16,9 @@ import {
   deleteDepartmentStat,
   deleteNationalStat,
   deleteResource,
+  deleteNews,
+  insertNews,
+  updateNews,
   bulkUpsert,
   insertContent,
   insertResource,
@@ -193,11 +196,42 @@ app.delete('/api/admin/resources/:id', (req, res) => {
   res.json({ ok: true, data: getAdminData() });
 });
 
+app.post('/api/admin/news', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const news = readNews(req.body);
+  if (!news) { res.status(400).json({ message: 'La noticia no es válida. Revisá título, resumen, texto y fecha.' }); return; }
+  insertNews(news.title, news.summary, news.body, news.publishedAt);
+  res.json({ ok: true, data: getAdminData() });
+});
+
+app.put('/api/admin/news/:id', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const id = Number(req.params['id']);
+  const news = readNews(req.body);
+  if (!Number.isInteger(id) || !news) { res.status(400).json({ message: 'La noticia no es válida. Revisá título, resumen, texto y fecha.' }); return; }
+  updateNews(id, news.title, news.summary, news.body, news.publishedAt, req.body?.active === 0 ? 0 : 1);
+  res.json({ ok: true, data: getAdminData() });
+});
+
+app.delete('/api/admin/news/:id', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  deleteNews(Number(req.params['id']));
+  res.json({ ok: true, data: getAdminData() });
+});
+
 function bearerToken(req: express.Request): string | undefined { const header = req.header('authorization'); return header?.startsWith('Bearer ') ? header.slice(7) : undefined; }
 function getSession(req: express.Request) { const token = bearerToken(req); return token ? sessions.get(token) : undefined; }
 function requireAdmin(req: express.Request, res: express.Response): boolean { const session = getSession(req); if (session && (session.role === 'admin' || session.role === 'owner')) return true; res.status(401).json({ message: 'Debés iniciar sesión.' }); return false; }
 function requireOwner(req: express.Request, res: express.Response): boolean { const session = getSession(req); if (session?.role === 'owner') return true; res.status(403).json({ message: 'Solo el owner puede realizar esta acción.' }); return false; }
 function publicUser(user: { id: number; username: string; display_name: string; role: 'owner' | 'admin'; status: string; approved_at?: string | null }) { return { id: user.id, username: user.username, displayName: user.display_name, role: user.role, status: user.status, approvedAt: user.approved_at ?? null }; }
+function readNews(body: { title?: string; summary?: string; body?: string; publishedAt?: string }): { title: string; summary: string; body: string; publishedAt: string } | null {
+  const title = body?.title?.trim() ?? '';
+  const summary = body?.summary?.trim() ?? '';
+  const text = body?.body?.trim() ?? '';
+  const publishedAt = body?.publishedAt?.trim() ?? '';
+  if (!title || title.length > 180 || !summary || summary.length > 500 || !text || text.length > 5000 || !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt) || Number.isNaN(Date.parse(publishedAt))) return null;
+  return { title, summary, body: text, publishedAt };
+}
 
 /**
  * Example Express Rest API endpoints can be defined here.

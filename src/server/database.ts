@@ -7,6 +7,7 @@ export type NationalStat = { year: number; cases: number; rate: number | null };
 export type DepartmentStat = { department: string; year: number; cases: number | null; rate: number | null };
 export type ContentItem = { id: number; section: string; title: string; body: string; sort_order: number; active: number };
 export type Resource = { id: number; name: string; phone: string; description: string; priority: string; active: number };
+export type NewsItem = { id: number; title: string; summary: string; body: string; published_at: string; active: number };
 export type User = { id: number; username: string; display_name: string; role: 'owner' | 'admin'; status: 'pending' | 'approved' | 'deleted'; created_at: string; approved_at: string | null };
 
 const require = createRequire(import.meta.url);
@@ -82,6 +83,7 @@ export function initializeDatabase(): void {
     CREATE TABLE IF NOT EXISTS department_stats (department TEXT NOT NULL, year INTEGER NOT NULL, cases INTEGER, rate REAL, PRIMARY KEY (department, year));
     CREATE TABLE IF NOT EXISTS content_items (id INTEGER PRIMARY KEY AUTOINCREMENT, section TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
     CREATE TABLE IF NOT EXISTS resources (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL, description TEXT NOT NULL, priority TEXT NOT NULL DEFAULT 'normal', active INTEGER NOT NULL DEFAULT 1);
+    CREATE TABLE IF NOT EXISTS news_items (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, summary TEXT NOT NULL, body TEXT NOT NULL, published_at TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1);
     CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, display_name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'admin', status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
   `);
   const userColumns = database.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
@@ -117,6 +119,7 @@ export function getPublicData() {
     departments: database.prepare(`SELECT department, year, cases, rate FROM department_stats ORDER BY year, department`).all() as DepartmentStat[],
     content: database.prepare('SELECT id, section, title, body, sort_order, active FROM content_items WHERE active = 1 ORDER BY section, sort_order').all() as ContentItem[],
     resources: database.prepare('SELECT id, name, phone, description, priority, active FROM resources WHERE active = 1 ORDER BY id').all() as Resource[],
+    news: database.prepare('SELECT id, title, summary, body, published_at, active FROM news_items WHERE active = 1 ORDER BY published_at DESC, id DESC').all() as NewsItem[],
   };
 }
 
@@ -174,6 +177,21 @@ export function updateResource(id: number, name: string, phone: string, descript
 export function deleteResource(id: number): void {
   initializeDatabase();
   getDatabase().prepare('DELETE FROM resources WHERE id = ?').run(id);
+}
+
+export function insertNews(title: string, summary: string, body: string, publishedAt: string): void {
+  initializeDatabase();
+  getDatabase().prepare('INSERT INTO news_items (title, summary, body, published_at) VALUES (?, ?, ?, ?)').run(title, summary, body, publishedAt);
+}
+
+export function updateNews(id: number, title: string, summary: string, body: string, publishedAt: string, active = 1): void {
+  initializeDatabase();
+  getDatabase().prepare('UPDATE news_items SET title = ?, summary = ?, body = ?, published_at = ?, active = ? WHERE id = ?').run(title, summary, body, publishedAt, active, id);
+}
+
+export function deleteNews(id: number): void {
+  initializeDatabase();
+  getDatabase().prepare('DELETE FROM news_items WHERE id = ?').run(id);
 }
 
 export function createUser(username: string, passwordHash: string, displayName: string): void {

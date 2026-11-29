@@ -1,6 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { DataService, ContentItem, DepartmentStat, NationalStat, PublicData, Resource } from './data.service';
+import { DataService, ContentItem, DepartmentStat, NationalStat, NewsItem, PublicData, Resource } from './data.service';
 import { createUruguayMapShapes, DepartmentMapShape } from './uruguay-map';
 
 type DepartmentView = { name: string; y2021: number; y2022: number; y2023: number; y2024: number };
@@ -25,6 +25,7 @@ export class App {
   protected readonly departmentRows = signal<DepartmentStat[]>([]);
   protected readonly content = signal<ContentItem[]>([]);
   protected readonly resources = signal<Resource[]>([]);
+  protected readonly news = signal<NewsItem[]>([]);
   protected readonly selectedDepartment = signal('Montevideo');
   protected readonly mapDepartment = signal<string | null>(null);
   protected readonly mapShapes = signal<DepartmentMapShape[]>([]);
@@ -75,12 +76,18 @@ export class App {
     this.departmentRows.set(data.departments);
     this.content.set(data.content);
     this.resources.set(data.resources);
+    this.news.set(data.news ?? []);
     this.loadingData.set(false);
   }
 
   protected barHeight(cases: number): number {
     const max = Math.max(...this.nationalData().map((item) => item.cases), 1);
     return Math.round((cases / max) * 100);
+  }
+
+  protected newsDate(value: string): string {
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('es-UY', { day: '2-digit', month: 'long', year: 'numeric' });
   }
 
   protected rateLabel(rate: number | null): string {
