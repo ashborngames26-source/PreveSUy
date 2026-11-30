@@ -1,0 +1,82 @@
+@use '../../shared/shell';
+@use '../../shared/kicker';
+@use '../../shared/section-intro';
+
+:host {
+  display: contents;
+}
+
+.care-section {
+  padding:123px 0 130px;
+}
+
+.care-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-top:67px;
+}
+
+.care-card {
+  min-height:260px;
+  position:relative;
+  padding:24px 25px;
+  border-top:1px solid var(--ink);
+}
+
+.care-card > span {
+  font-size:11px;
+  font-weight:700;
+  opacity:.65;
+}
+
+.care-card h3 {
+  margin:40px 0 12px;
+  font-family:Fraunces,serif;
+  font-size:35px;
+}
+
+.care-card p {
+  max-width:280px;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.care-card > b {
+  position:absolute;
+  right:23px;
+  bottom:18px;
+  font-size:26px;
+}
+
+.coral-card {
+  background:#f0ae95;
+}
+
+.mint-card {
+  background:#cce9dc;
+}
+
+.yellow-card {
+  background:#f0dda4;
+}
+
+@media (max-width:760px) {
+  .care-section {
+    padding:80px 0 88px;
+  }
+
+  .care-grid {
+    grid-template-columns:1fr;
+    gap:12px;
+    margin-top:45px;
+  }
+
+  .care-card {
+    min-height:214px;
+  }
+
+  .care-card h3 {
+    margin-top:27px;
+  }
+}

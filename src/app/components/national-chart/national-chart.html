@@ -1,0 +1,25 @@
+<div class="chart-header">
+  <div><strong>Casos registrados por año</strong><span>Período 2016 — 2025</span></div>
+  <div class="chart-legend"><i></i> casos registrados</div>
+</div>
+<div class="chart-shell" role="img" aria-label="Gráfico de casos nacionales por año">
+  <div class="chart-scale"><span>800</span><span>600</span><span>400</span><span>0</span></div>
+  <div class="bars">
+    @for (item of data(); track item.year) {
+      <div class="bar-column" [class.latest]="item.year === 2025">
+        <span class="bar-value">{{ item.cases }}</span>
+        <i [style.height.%]="barHeight(item.cases)"></i>
+        <small>{{ item.year }}</small>
+      </div>
+    }
+  </div>
+</div>
+<div class="rate-strip">
+  <span>Indicador complementario</span>
+  <strong>Tasa por 100.000 habitantes</strong>
+  <div class="rate-list">
+    @for (item of data(); track item.year) {
+      <span><b>{{ item.year }}</b> {{ rateLabel(item.rate) }}</span>
+    }
+  </div>
+</div>

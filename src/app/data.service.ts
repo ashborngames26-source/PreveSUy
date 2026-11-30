@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable, shareReplay } from 'rxjs';
+import { createUruguayMapShapes, DepartmentMapShape } from './uruguay-map';
 
 export type NationalStat = { year: number; cases: number; rate: number | null };
 export type DepartmentStat = { department: string; year: number; cases: number | null; rate: number | null };
@@ -14,6 +15,7 @@ export type UserPage = { users: AuthUser[]; total: number; page: number; pageSiz
 @Injectable({ providedIn: 'root' })
 export class DataService {
   private readonly http = inject(HttpClient);
+  private mapShapes$?: Observable<DepartmentMapShape[]>;
 
   getPublicData(): Observable<PublicData> {
     return this.http.get<PublicData>('/api/public-data');
@@ -21,6 +23,12 @@ export class DataService {
 
   getUruguayTopology(): Observable<unknown> {
     return this.http.get<unknown>('/uruguay-departments.topo.json');
+  }
+
+  /** Formas de los departamentos para el mapa. Se descargan una sola vez y se reutilizan. */
+  getUruguayMapShapes(): Observable<DepartmentMapShape[]> {
+    this.mapShapes$ ??= this.getUruguayTopology().pipe(map((raw) => createUruguayMapShapes(raw)), shareReplay(1));
+    return this.mapShapes$;
   }
 
   getAdminData(key: string): Observable<PublicData> {

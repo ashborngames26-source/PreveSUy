@@ -1,0 +1,261 @@
+@use '../../shared/shell';
+@use '../../shared/kicker';
+@use '../../shared/section-intro';
+@use '../../shared/button';
+
+:host {
+  display: contents;
+}
+
+.risk-section {
+  padding:116px 0 122px;
+  background:var(--paper);
+  position:relative;
+  overflow:hidden;
+}
+
+.risk-section:before {
+  content:"CARE / 02";
+  position:absolute;
+  top:33px;
+  left:24px;
+  color:rgba(23,61,59,.1);
+  font-family:Fraunces,serif;
+  font-size:78px;
+  letter-spacing:-.08em;
+}
+
+.risk-intro {
+  position:relative;
+}
+
+.risk-layout {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:66px;
+}
+
+.risk-column {
+  padding:29px 29px 19px;
+  background:#f3d1c2;
+}
+
+.protect-column {
+  background:#d9ebe1;
+}
+
+.risk-column-heading {
+  display:flex;
+  gap:15px;
+  align-items:start;
+  min-height:92px;
+}
+
+.risk-icon {
+  display:grid;
+  flex:0 0 31px;
+  place-items:center;
+  width:31px;
+  height:31px;
+  border-radius:50%;
+  color:var(--deep);
+  font-weight:700;
+}
+
+.risk-icon-coral {
+  background:var(--coral);
+  color:#fff;
+}
+
+.risk-icon-yellow {
+  background:var(--yellow);
+}
+
+.risk-column h3 {
+  margin:1px 0 7px;
+  font-family:Fraunces,serif;
+  font-size:29px;
+}
+
+.risk-column-heading p {
+  margin:0;
+  max-width:330px;
+  font-size:12px;
+  line-height:1.45;
+}
+
+.risk-list {
+  padding:0;
+  margin:12px 0 0;
+  list-style:none;
+}
+
+.risk-list li {
+  display:grid;
+  grid-template-columns:27px 1fr;
+  gap:3px 11px;
+  padding:15px 0;
+  border-top:1px solid rgba(23,61,59,.18);
+}
+
+.risk-list li > span {
+  grid-row:1 / span 2;
+  color:rgba(23,61,59,.54);
+  font-size:10px;
+}
+
+.risk-list b {
+  font-size:13px;
+}
+
+.risk-list small {
+  font-size:11px;
+  line-height:1.4;
+}
+
+.response-panel {
+  display:grid;
+  grid-template-columns:1.15fr 1.9fr auto;
+  align-items:center;
+  gap:35px;
+  margin-top:16px;
+  padding:33px 30px;
+  background:var(--deep);
+  color:#fff;
+}
+
+.response-title {
+  display:flex;
+  gap:15px;
+  align-items:start;
+}
+
+.response-number {
+  display:grid;
+  place-items:center;
+  width:33px;
+  height:33px;
+  border:1px solid rgba(255,255,255,.35);
+  color:var(--yellow);
+  font-size:11px;
+}
+
+.response-title h3 {
+  max-width:265px;
+  margin:12px 0 0;
+  font-family:Fraunces,serif;
+  font-size:28px;
+  line-height:1.03;
+}
+
+.response-steps {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+
+.response-steps div {
+  border-left:1px solid rgba(255,255,255,.25);
+  padding-left:14px;
+}
+
+.response-steps strong {
+  color:var(--yellow);
+  font-family:Fraunces,serif;
+  font-size:20px;
+}
+
+.response-steps p {
+  margin:7px 0 0;
+  color:rgba(255,255,255,.7);
+  font-size:11px;
+  line-height:1.45;
+}
+
+.response-actions {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:13px;
+  min-width:190px;
+}
+
+.response-actions .button {
+  padding:12px 13px;
+  font-size:11px;
+}
+
+.response-actions > a:last-child {
+  color:rgba(255,255,255,.8);
+  font-size:11px;
+  text-align:center;
+}
+
+.response-actions > a:last-child span {
+  color:var(--yellow);
+  margin-left:5px;
+}
+
+@media (max-width:760px) {
+  .risk-section {
+    padding:80px 0 86px;
+  }
+
+  .risk-section:before {
+    top:22px;
+    left:auto;
+    right:8px;
+    font-size:47px;
+  }
+
+  .risk-layout {
+    grid-template-columns:1fr;
+    gap:12px;
+    margin-top:45px;
+  }
+
+  .risk-column {
+    padding:23px 20px 13px;
+  }
+
+  .risk-column h3 {
+    font-size:26px;
+  }
+
+  .response-panel {
+    grid-template-columns:1fr;
+    gap:28px;
+    padding:26px 20px;
+  }
+
+  .response-title h3 {
+    max-width:none;
+  }
+
+  .response-steps {
+    grid-template-columns:1fr;
+    gap:0;
+  }
+
+  .response-steps div {
+    border-left:0;
+    border-top:1px solid rgba(255,255,255,.25);
+    padding:15px 0 0;
+    margin-top:15px;
+  }
+
+  .response-actions {
+    flex-direction:row;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .response-actions .button {
+    flex:1;
+  }
+
+  .response-actions > a:last-child {
+    flex:1;
+  }
+}

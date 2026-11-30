@@ -1,6 +1,4 @@
-import { mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { createClient, type Client, type ResultSet } from '@libsql/client/web';
 import bcrypt from 'bcryptjs';
 
 export type NationalStat = { year: number; cases: number; rate: number | null };
@@ -10,17 +8,41 @@ export type Resource = { id: number; name: string; phone: string; description: s
 export type NewsItem = { id: number; title: string; summary: string; body: string; published_at: string; active: number };
 export type User = { id: number; username: string; display_name: string; role: 'owner' | 'admin'; status: 'pending' | 'approved' | 'deleted'; created_at: string; approved_at: string | null };
 
-const require = createRequire(import.meta.url);
-let database: import('better-sqlite3').Database | null = null;
+type Arg = string | number | null;
+type Statement = { sql: string; args: Arg[] };
 
-function getDatabase(): import('better-sqlite3').Database {
-  if (database) return database;
-  const dataDirectory = join(process.cwd(), 'data');
-  mkdirSync(dataDirectory, { recursive: true });
-  const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
-  database = new BetterSqlite3(join(dataDirectory, 'prevesuy.db'));
-  database.pragma('journal_mode = WAL');
-  return database;
+/**
+ * Base de datos en Turso (libSQL). Se usa el cliente "web" (solo HTTP), que no necesita
+ * módulos nativos y funciona en las funciones serverless de Vercel.
+ * Variables de entorno: TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, OWNER_PASSWORD.
+ */
+let client: Client | null = null;
+let ready: Promise<void> | null = null;
+
+function getClient(): Client {
+  if (client) return client;
+  const url = process.env['TURSO_DATABASE_URL'];
+  if (!url) throw new Error('Falta la variable de entorno TURSO_DATABASE_URL.');
+  client = createClient({ url, authToken: process.env['TURSO_AUTH_TOKEN'] });
+  return client;
+}
+
+const toRows = <T>(result: ResultSet): T[] => result.rows.map((row) => ({ ...row })) as unknown as T[];
+
+async function all<T>(sql: string, args: Arg[] = []): Promise<T[]> {
+  return toRows<T>(await getClient().execute({ sql, args }));
+}
+
+async function first<T>(sql: string, args: Arg[] = []): Promise<T | undefined> {
+  return (await all<T>(sql, args))[0];
+}
+
+async function run(sql: string, args: Arg[] = []): Promise<void> {
+  await getClient().execute({ sql, args });
+}
+
+async function transaction(statements: Statement[]): Promise<void> {
+  if (statements.length) await getClient().batch(statements, 'write');
 }
 
 const nationalSeed: NationalStat[] = [
@@ -76,158 +98,203 @@ const resourceSeed = [
   ['Emergencias', '911', 'Para situaciones de riesgo inmediato.', 'urgent'],
 ] as const;
 
-export function initializeDatabase(): void {
-  const database = getDatabase();
-  database.exec(`
-    CREATE TABLE IF NOT EXISTS national_stats (year INTEGER PRIMARY KEY, cases INTEGER NOT NULL, rate REAL);
-    CREATE TABLE IF NOT EXISTS department_stats (department TEXT NOT NULL, year INTEGER NOT NULL, cases INTEGER, rate REAL, PRIMARY KEY (department, year));
-    CREATE TABLE IF NOT EXISTS content_items (id INTEGER PRIMARY KEY AUTOINCREMENT, section TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
-    CREATE TABLE IF NOT EXISTS resources (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL, description TEXT NOT NULL, priority TEXT NOT NULL DEFAULT 'normal', active INTEGER NOT NULL DEFAULT 1);
-    CREATE TABLE IF NOT EXISTS news_items (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, summary TEXT NOT NULL, body TEXT NOT NULL, published_at TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1);
-    CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, display_name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'admin', status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
-  `);
-  const userColumns = database.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
-  if (!userColumns.some((column) => column.name === 'approved_at')) database.exec('ALTER TABLE users ADD COLUMN approved_at TEXT');
-  const owner = database.prepare('SELECT id FROM users WHERE role = ? LIMIT 1').get('owner');
-  if (!owner) database.prepare('INSERT INTO users (username, password_hash, display_name, role, status) VALUES (?, ?, ?, ?, ?)').run('owner', bcrypt.hashSync('PreveSUy-owner-2026!', 12), 'Owner PreveSUy', 'owner', 'approved');
-  if ((database.prepare('SELECT COUNT(*) as count FROM national_stats').get() as { count: number }).count === 0) {
-    const insert = database.prepare('INSERT INTO national_stats (year, cases, rate) VALUES (?, ?, ?)');
-    database.transaction(() => nationalSeed.forEach((row) => insert.run(row.year, row.cases, row.rate)))();
+/** Contraseña que estuvo escrita en el código (y publicada en GitHub). Ya no se acepta. */
+const LEGACY_OWNER_PASSWORD = 'PreveSUy-owner-2026!';
+
+const schema = [
+  'CREATE TABLE IF NOT EXISTS national_stats (year INTEGER PRIMARY KEY, cases INTEGER NOT NULL, rate REAL)',
+  'CREATE TABLE IF NOT EXISTS department_stats (department TEXT NOT NULL, year INTEGER NOT NULL, cases INTEGER, rate REAL, PRIMARY KEY (department, year))',
+  'CREATE TABLE IF NOT EXISTS content_items (id INTEGER PRIMARY KEY AUTOINCREMENT, section TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1)',
+  "CREATE TABLE IF NOT EXISTS resources (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL, description TEXT NOT NULL, priority TEXT NOT NULL DEFAULT 'normal', active INTEGER NOT NULL DEFAULT 1)",
+  'CREATE TABLE IF NOT EXISTS news_items (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, summary TEXT NOT NULL, body TEXT NOT NULL, published_at TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)',
+  "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, display_name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'admin', status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, approved_at TEXT)",
+];
+
+/** Crea las tablas y los datos iniciales. Se ejecuta una sola vez por instancia. */
+export function initializeDatabase(): Promise<void> {
+  ready ??= setup().catch((error) => { ready = null; throw error; });
+  return ready;
+}
+
+async function setup(): Promise<void> {
+  const db = getClient();
+  await db.batch(schema, 'write');
+
+  // Bases migradas desde una versión antigua pueden no tener approved_at.
+  const userColumns = await all<{ name: string }>('PRAGMA table_info(users)');
+  if (!userColumns.some((column) => column.name === 'approved_at')) await run('ALTER TABLE users ADD COLUMN approved_at TEXT');
+
+  const counts = (await db.batch([
+    'SELECT COUNT(*) AS count FROM national_stats',
+    'SELECT COUNT(*) AS count FROM department_stats',
+    'SELECT COUNT(*) AS count FROM content_items',
+    'SELECT COUNT(*) AS count FROM resources',
+  ], 'read')).map((result) => Number(result.rows[0]['count']));
+
+  const seed: Statement[] = [];
+  if (counts[0] === 0) nationalSeed.forEach((row) => seed.push({ sql: 'INSERT OR IGNORE INTO national_stats (year, cases, rate) VALUES (?, ?, ?)', args: [row.year, row.cases, row.rate] }));
+  if (counts[1] === 0) {
+    const sql = 'INSERT OR IGNORE INTO department_stats (department, year, cases, rate) VALUES (?, ?, ?, ?)';
+    Object.entries(departmentCases).forEach(([department, years]) => Object.entries(years).forEach(([year, cases]) => seed.push({ sql, args: [department, Number(year), cases, null] })));
+    Object.entries(departmentRates).forEach(([department, years]) => Object.entries(years).forEach(([year, rate]) => seed.push({ sql, args: [department, Number(year), null, rate] })));
   }
-  if ((database.prepare('SELECT COUNT(*) as count FROM department_stats').get() as { count: number }).count === 0) {
-    const insert = database.prepare('INSERT INTO department_stats (department, year, cases, rate) VALUES (?, ?, ?, ?)');
-    database.transaction(() => {
-      Object.entries(departmentCases).forEach(([department, years]) => Object.entries(years).forEach(([year, cases]) => insert.run(department, Number(year), cases, null)));
-      Object.entries(departmentRates).forEach(([department, years]) => Object.entries(years).forEach(([year, rate]) => insert.run(department, Number(year), null, rate)));
-    })();
+  if (counts[2] === 0) contentSeed.forEach((row) => seed.push({ sql: 'INSERT INTO content_items (section, title, body, sort_order) VALUES (?, ?, ?, ?)', args: [...row] }));
+  if (counts[3] === 0) resourceSeed.forEach((row) => seed.push({ sql: 'INSERT INTO resources (name, phone, description, priority) VALUES (?, ?, ?, ?)', args: [...row] }));
+  await transaction(seed);
+
+  await ensureOwner();
+}
+
+/**
+ * La contraseña del owner sale de la variable OWNER_PASSWORD (nunca del código).
+ * - Si no hay owner, se crea con esa contraseña.
+ * - Si cambió OWNER_PASSWORD, se actualiza (así se rota la clave sin tocar la base).
+ * - Si el owner conserva la clave que estuvo publicada y no hay OWNER_PASSWORD, se bloquea el acceso.
+ */
+async function ensureOwner(): Promise<void> {
+  const password = process.env['OWNER_PASSWORD'];
+  const usablePassword = password && password.length >= 12 ? password : undefined;
+  if (password && !usablePassword) console.error('OWNER_PASSWORD debe tener al menos 12 caracteres; se ignora.');
+  const owner = await first<{ id: number; password_hash: string; status: string }>('SELECT id, password_hash, status FROM users WHERE role = ? LIMIT 1', ['owner']);
+
+  if (!owner) {
+    if (!usablePassword) { console.warn('No existe un usuario owner. Definí OWNER_PASSWORD para crearlo.'); return; }
+    await run('INSERT INTO users (username, password_hash, display_name, role, status, approved_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)', [process.env['OWNER_USERNAME']?.trim().toLowerCase() || 'owner', bcrypt.hashSync(usablePassword, 12), 'Owner PreveSUy', 'owner', 'approved']);
+    return;
   }
-  if ((database.prepare('SELECT COUNT(*) as count FROM content_items').get() as { count: number }).count === 0) {
-    const insert = database.prepare('INSERT INTO content_items (section, title, body, sort_order) VALUES (?, ?, ?, ?)');
-    database.transaction(() => contentSeed.forEach((row) => insert.run(...row)))();
+  if (usablePassword) {
+    if (!bcrypt.compareSync(usablePassword, owner.password_hash) || owner.status !== 'approved') {
+      await run("UPDATE users SET password_hash = ?, status = 'approved' WHERE id = ?", [bcrypt.hashSync(usablePassword, 12), owner.id]);
+    }
+    return;
   }
-  if ((database.prepare('SELECT COUNT(*) as count FROM resources').get() as { count: number }).count === 0) {
-    const insert = database.prepare('INSERT INTO resources (name, phone, description, priority) VALUES (?, ?, ?, ?)');
-    database.transaction(() => resourceSeed.forEach((row) => insert.run(...row)))();
+  if (owner.status === 'approved' && bcrypt.compareSync(LEGACY_OWNER_PASSWORD, owner.password_hash)) {
+    console.error('El owner conserva la contraseña que estuvo publicada. Su acceso queda bloqueado hasta que definas OWNER_PASSWORD.');
+    await run("UPDATE users SET status = 'pending' WHERE id = ?", [owner.id]);
   }
 }
 
-export function getPublicData() {
-  initializeDatabase();
-  const database = getDatabase();
+export async function getPublicData() {
+  await initializeDatabase();
+  const [national, departments, content, resources, news] = await getClient().batch([
+    'SELECT year, cases, rate FROM national_stats ORDER BY year',
+    'SELECT department, year, cases, rate FROM department_stats ORDER BY year, department',
+    'SELECT id, section, title, body, sort_order, active FROM content_items WHERE active = 1 ORDER BY section, sort_order',
+    'SELECT id, name, phone, description, priority, active FROM resources WHERE active = 1 ORDER BY id',
+    'SELECT id, title, summary, body, published_at, active FROM news_items WHERE active = 1 ORDER BY published_at DESC, id DESC',
+  ], 'read');
   return {
-    national: database.prepare('SELECT year, cases, rate FROM national_stats ORDER BY year').all() as NationalStat[],
-    departments: database.prepare(`SELECT department, year, cases, rate FROM department_stats ORDER BY year, department`).all() as DepartmentStat[],
-    content: database.prepare('SELECT id, section, title, body, sort_order, active FROM content_items WHERE active = 1 ORDER BY section, sort_order').all() as ContentItem[],
-    resources: database.prepare('SELECT id, name, phone, description, priority, active FROM resources WHERE active = 1 ORDER BY id').all() as Resource[],
-    news: database.prepare('SELECT id, title, summary, body, published_at, active FROM news_items WHERE active = 1 ORDER BY published_at DESC, id DESC').all() as NewsItem[],
+    national: toRows<NationalStat>(national),
+    departments: toRows<DepartmentStat>(departments),
+    content: toRows<ContentItem>(content),
+    resources: toRows<Resource>(resources),
+    news: toRows<NewsItem>(news),
   };
 }
 
-export function getAdminData() { return getPublicData(); }
+export async function getAdminData() { return getPublicData(); }
 
-export function upsertNationalStat(stat: NationalStat): void {
-  initializeDatabase();
-  const database = getDatabase();
-  database.prepare('INSERT INTO national_stats (year, cases, rate) VALUES (?, ?, ?) ON CONFLICT(year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate').run(stat.year, stat.cases, stat.rate);
+export async function upsertNationalStat(stat: NationalStat): Promise<void> {
+  await initializeDatabase();
+  await run('INSERT INTO national_stats (year, cases, rate) VALUES (?, ?, ?) ON CONFLICT(year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate', [stat.year, stat.cases, stat.rate]);
 }
 
-export function upsertDepartmentStat(stat: DepartmentStat): void {
-  initializeDatabase();
-  const database = getDatabase();
-  database.prepare('INSERT INTO department_stats (department, year, cases, rate) VALUES (?, ?, ?, ?) ON CONFLICT(department, year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate').run(stat.department, stat.year, stat.cases, stat.rate);
+export async function upsertDepartmentStat(stat: DepartmentStat): Promise<void> {
+  await initializeDatabase();
+  await run('INSERT INTO department_stats (department, year, cases, rate) VALUES (?, ?, ?, ?) ON CONFLICT(department, year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate', [stat.department, stat.year, stat.cases, stat.rate]);
 }
 
-export function deleteNationalStat(year: number): void {
-  initializeDatabase();
-  getDatabase().prepare('DELETE FROM national_stats WHERE year = ?').run(year);
+export async function deleteNationalStat(year: number): Promise<void> {
+  await initializeDatabase();
+  await run('DELETE FROM national_stats WHERE year = ?', [year]);
 }
 
-export function deleteDepartmentStat(department: string, year: number): void {
-  initializeDatabase();
-  getDatabase().prepare('DELETE FROM department_stats WHERE department = ? AND year = ?').run(department, year);
+export async function deleteDepartmentStat(department: string, year: number): Promise<void> {
+  await initializeDatabase();
+  await run('DELETE FROM department_stats WHERE department = ? AND year = ?', [department, year]);
 }
 
-export function insertContent(section: string, title: string, body: string, sortOrder: number): void {
-  initializeDatabase();
-  getDatabase().prepare('INSERT INTO content_items (section, title, body, sort_order) VALUES (?, ?, ?, ?)').run(section, title, body, sortOrder);
+export async function insertContent(section: string, title: string, body: string, sortOrder: number): Promise<void> {
+  await initializeDatabase();
+  await run('INSERT INTO content_items (section, title, body, sort_order) VALUES (?, ?, ?, ?)', [section, title, body, sortOrder]);
 }
 
-export function updateContent(id: number, title: string, body: string, active = 1): void {
-  initializeDatabase();
-  const database = getDatabase();
-  database.prepare('UPDATE content_items SET title = ?, body = ?, active = ? WHERE id = ?').run(title, body, active, id);
+export async function updateContent(id: number, title: string, body: string, active = 1): Promise<void> {
+  await initializeDatabase();
+  await run('UPDATE content_items SET title = ?, body = ?, active = ? WHERE id = ?', [title, body, active, id]);
 }
 
-export function deleteContent(id: number): void {
-  initializeDatabase();
-  getDatabase().prepare('DELETE FROM content_items WHERE id = ?').run(id);
+export async function deleteContent(id: number): Promise<void> {
+  await initializeDatabase();
+  await run('DELETE FROM content_items WHERE id = ?', [id]);
 }
 
-export function insertResource(name: string, phone: string, description: string, priority: string): void {
-  initializeDatabase();
-  getDatabase().prepare('INSERT INTO resources (name, phone, description, priority) VALUES (?, ?, ?, ?)').run(name, phone, description, priority);
+export async function insertResource(name: string, phone: string, description: string, priority: string): Promise<void> {
+  await initializeDatabase();
+  await run('INSERT INTO resources (name, phone, description, priority) VALUES (?, ?, ?, ?)', [name, phone, description, priority]);
 }
 
-export function updateResource(id: number, name: string, phone: string, description: string, priority: string, active = 1): void {
-  initializeDatabase();
-  const database = getDatabase();
-  database.prepare('UPDATE resources SET name = ?, phone = ?, description = ?, priority = ? WHERE id = ?').run(name, phone, description, priority, active, id);
+export async function updateResource(id: number, name: string, phone: string, description: string, priority: string, active = 1): Promise<void> {
+  await initializeDatabase();
+  // Corregido: antes la consulta tenía 4 valores + id pero se pasaban 6 parámetros, y fallaba.
+  await run('UPDATE resources SET name = ?, phone = ?, description = ?, priority = ?, active = ? WHERE id = ?', [name, phone, description, priority, active, id]);
 }
 
-export function deleteResource(id: number): void {
-  initializeDatabase();
-  getDatabase().prepare('DELETE FROM resources WHERE id = ?').run(id);
+export async function deleteResource(id: number): Promise<void> {
+  await initializeDatabase();
+  await run('DELETE FROM resources WHERE id = ?', [id]);
 }
 
-export function insertNews(title: string, summary: string, body: string, publishedAt: string): void {
-  initializeDatabase();
-  getDatabase().prepare('INSERT INTO news_items (title, summary, body, published_at) VALUES (?, ?, ?, ?)').run(title, summary, body, publishedAt);
+export async function insertNews(title: string, summary: string, body: string, publishedAt: string): Promise<void> {
+  await initializeDatabase();
+  await run('INSERT INTO news_items (title, summary, body, published_at) VALUES (?, ?, ?, ?)', [title, summary, body, publishedAt]);
 }
 
-export function updateNews(id: number, title: string, summary: string, body: string, publishedAt: string, active = 1): void {
-  initializeDatabase();
-  getDatabase().prepare('UPDATE news_items SET title = ?, summary = ?, body = ?, published_at = ?, active = ? WHERE id = ?').run(title, summary, body, publishedAt, active, id);
+export async function updateNews(id: number, title: string, summary: string, body: string, publishedAt: string, active = 1): Promise<void> {
+  await initializeDatabase();
+  await run('UPDATE news_items SET title = ?, summary = ?, body = ?, published_at = ?, active = ? WHERE id = ?', [title, summary, body, publishedAt, active, id]);
 }
 
-export function deleteNews(id: number): void {
-  initializeDatabase();
-  getDatabase().prepare('DELETE FROM news_items WHERE id = ?').run(id);
+export async function deleteNews(id: number): Promise<void> {
+  await initializeDatabase();
+  await run('DELETE FROM news_items WHERE id = ?', [id]);
 }
 
-export function createUser(username: string, passwordHash: string, displayName: string): void {
-  initializeDatabase();
-  getDatabase().prepare('INSERT INTO users (username, password_hash, display_name) VALUES (?, ?, ?)').run(username, passwordHash, displayName);
+export async function createUser(username: string, passwordHash: string, displayName: string): Promise<void> {
+  await initializeDatabase();
+  await run('INSERT INTO users (username, password_hash, display_name) VALUES (?, ?, ?)', [username, passwordHash, displayName]);
 }
 
-export function findUser(username: string): (User & { password_hash: string }) | undefined {
-  initializeDatabase();
-  return getDatabase().prepare('SELECT id, username, password_hash, display_name, role, status, created_at, approved_at FROM users WHERE username = ?').get(username) as (User & { password_hash: string }) | undefined;
+export async function findUser(username: string): Promise<(User & { password_hash: string }) | undefined> {
+  await initializeDatabase();
+  return first<User & { password_hash: string }>('SELECT id, username, password_hash, display_name, role, status, created_at, approved_at FROM users WHERE username = ?', [username]);
 }
 
-export function listUsers(status?: string, page = 1, pageSize = 10): { users: User[]; total: number; page: number; pageSize: number } {
-  initializeDatabase();
-  const database = getDatabase();
+export async function findUserById(id: number): Promise<User | undefined> {
+  await initializeDatabase();
+  return first<User>('SELECT id, username, display_name, role, status, created_at, approved_at FROM users WHERE id = ?', [id]);
+}
+
+export async function listUsers(status?: string, page = 1, pageSize = 10): Promise<{ users: User[]; total: number; page: number; pageSize: number }> {
+  await initializeDatabase();
   const validStatus = status && ['pending', 'approved', 'deleted'].includes(status) ? status : undefined;
   const where = validStatus ? 'WHERE status = ?' : '';
-  const params = validStatus ? [validStatus] : [];
-  const total = (database.prepare(`SELECT COUNT(*) AS count FROM users ${where}`).get(...params) as { count: number }).count;
+  const params: Arg[] = validStatus ? [validStatus] : [];
+  const total = Number((await first<{ count: number }>(`SELECT COUNT(*) AS count FROM users ${where}`, params))?.count ?? 0);
   const offset = Math.max(0, (page - 1) * pageSize);
-  const users = database.prepare(`SELECT id, username, display_name, role, status, created_at, approved_at FROM users ${where} ORDER BY approved_at DESC NULLS LAST, created_at DESC LIMIT ? OFFSET ?`).all(...params, pageSize, offset) as User[];
+  const users = await all<User>(`SELECT id, username, display_name, role, status, created_at, approved_at FROM users ${where} ORDER BY approved_at DESC NULLS LAST, created_at DESC LIMIT ? OFFSET ?`, [...params, pageSize, offset]);
   return { users, total, page, pageSize };
 }
 
-export function updateUserStatus(id: number, status: 'approved' | 'deleted'): void {
-  initializeDatabase();
-  getDatabase().prepare(`UPDATE users SET status = ?, approved_at = CASE WHEN ? = 'approved' THEN CURRENT_TIMESTAMP ELSE approved_at END WHERE id = ? AND role = ?`).run(status, status, id, 'admin');
+export async function updateUserStatus(id: number, status: 'approved' | 'deleted'): Promise<void> {
+  await initializeDatabase();
+  await run(`UPDATE users SET status = ?, approved_at = CASE WHEN ? = 'approved' THEN CURRENT_TIMESTAMP ELSE approved_at END WHERE id = ? AND role = ?`, [status, status, id, 'admin']);
 }
 
-export function bulkUpsert(national: NationalStat[], departments: DepartmentStat[]): void {
-  initializeDatabase();
-  const database = getDatabase();
-  const saveNational = database.prepare('INSERT INTO national_stats (year, cases, rate) VALUES (?, ?, ?) ON CONFLICT(year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate');
-  const saveDepartment = database.prepare('INSERT INTO department_stats (department, year, cases, rate) VALUES (?, ?, ?, ?) ON CONFLICT(department, year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate');
-  database.transaction(() => {
-    national.forEach((row) => saveNational.run(row.year, row.cases, row.rate));
-    departments.forEach((row) => saveDepartment.run(row.department, row.year, row.cases, row.rate));
-  })();
+export async function bulkUpsert(national: NationalStat[], departments: DepartmentStat[]): Promise<void> {
+  await initializeDatabase();
+  await transaction([
+    ...national.map((row): Statement => ({ sql: 'INSERT INTO national_stats (year, cases, rate) VALUES (?, ?, ?) ON CONFLICT(year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate', args: [row.year, row.cases, row.rate] })),
+    ...departments.map((row): Statement => ({ sql: 'INSERT INTO department_stats (department, year, cases, rate) VALUES (?, ?, ?, ?) ON CONFLICT(department, year) DO UPDATE SET cases=excluded.cases, rate=excluded.rate', args: [row.department, row.year, row.cases, row.rate] })),
+  ]);
 }

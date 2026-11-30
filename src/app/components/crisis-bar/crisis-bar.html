@@ -1,0 +1,18 @@
+<section class="crisis-bar" id="recursos">
+  <div class="shell crisis-grid">
+    <div class="crisis-title"><span class="live-dot"></span><div><strong>¿Hay riesgo inmediato?</strong><small>No esperes para pedir ayuda.</small></div></div>
+    @if (resources().length === 0) {
+      <a class="crisis-contact" href="tel:08000767"><small>Línea Vida · 24 horas</small><strong>0800 0767</strong><span>Gratuita en todo Uruguay</span></a>
+      <a class="crisis-contact" href="tel:*0767"><small>Desde un celular</small><strong>*0767</strong><span>Atención y escucha</span></a>
+      <a class="emergency-link" href="tel:911"><small>Emergencias</small><strong>911 <b>↗</b></strong></a>
+    } @else {
+      @for (resource of resources(); track resource.id) {
+        @if (resource.name === 'Emergencias') {
+          <a class="emergency-link" [href]="'tel:' + resource.phone"><small>{{ resource.name }}</small><strong>{{ resource.phone }} <b>↗</b></strong></a>
+        } @else {
+          <a class="crisis-contact" [href]="'tel:' + resource.phone"><small>{{ resource.name }}</small><strong>{{ resource.phone }}</strong><span>{{ resource.description }}</span></a>
+        }
+      }
+    }
+  </div>
+</section>

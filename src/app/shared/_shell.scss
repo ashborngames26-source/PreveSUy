@@ -1,0 +1,11 @@
+// Estilos compartidos: "shell". Se importan con @use en cada componente que los necesita.
+.shell {
+  width:min(1160px, calc(100% - 64px));
+  margin:0 auto;
+}
+
+@media (max-width:760px) {
+  .shell {
+    width:min(100% - 36px, 560px);
+  }
+}

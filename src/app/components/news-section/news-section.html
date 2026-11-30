@@ -1,0 +1,22 @@
+<section class="news-section" id="noticias">
+  <div class="shell">
+    <div class="section-intro">
+      <div><div class="kicker"><span></span> Novedades</div><h2>Lo que está<br><i>pasando.</i></h2></div>
+      <p>Campañas, avisos y novedades de prevención para leer con calma y compartir.</p>
+    </div>
+    @if (news().length === 0) {
+      <p class="news-empty">Todavía no hay noticias publicadas.</p>
+    } @else {
+      <div class="news-grid">
+        @for (item of news(); track item.id) {
+          <article class="news-card">
+            <time [attr.datetime]="item.published_at">{{ newsDate(item.published_at) }}</time>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.summary }}</p>
+            <p class="news-body">{{ item.body }}</p>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

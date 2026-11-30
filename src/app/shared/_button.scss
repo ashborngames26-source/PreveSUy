@@ -1,0 +1,44 @@
+// Estilos compartidos: "button". Se importan con @use en cada componente que los necesita.
+.button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:28px;
+  padding:15px 18px;
+  font-size:13px;
+  font-weight:700;
+  transition:transform .2s, background .2s;
+}
+
+.button:hover {
+  transform:translateY(-3px);
+}
+
+.button b {
+  font-size:17px;
+}
+
+.button-coral {
+  color:#fff;
+  background:var(--coral);
+}
+
+.button-coral:hover {
+  background:#d95840;
+}
+
+.button-light {
+  margin-top:25px;
+  background:#fff;
+  color:var(--ink);
+}
+
+.button-light:hover {
+  background:var(--yellow);
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .button {
+    transition:none;
+  }
+}

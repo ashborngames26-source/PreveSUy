@@ -1,0 +1,19 @@
+<header class="site-header">
+  <div class="shell nav-bar">
+    <a class="brand" href="#top" aria-label="PreveSUy, inicio" (click)="closeMobileMenu()">
+      <span class="brand-symbol">+</span>
+      <span class="brand-name">Preve<em>SUy</em></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menú" [attr.aria-expanded]="mobileMenuOpen()" (click)="toggleMobileMenu()">
+      <span></span><span></span>
+    </button>
+    <nav class="main-nav" [class.is-open]="mobileMenuOpen()" aria-label="Navegación principal">
+      <a href="#datos" (click)="closeMobileMenu()">Datos</a>
+      <a href="#noticias" (click)="closeMobileMenu()">Noticias</a>
+      <a href="#acompanar" (click)="closeMobileMenu()">Acompañar</a>
+      <a href="#recursos" (click)="closeMobileMenu()">Recursos</a>
+      <a class="nav-help" href="tel:08000767" (click)="closeMobileMenu()"><span>☎</span> Línea Vida</a>
+      <a class="nav-access" routerLink="/login" (click)="closeMobileMenu()">Ingresar / registrarse <span>↗</span></a>
+    </nav>
+  </div>
+</header>

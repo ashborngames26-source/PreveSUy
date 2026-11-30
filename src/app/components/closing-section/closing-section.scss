@@ -1,0 +1,54 @@
+@use '../../shared/shell';
+@use '../../shared/kicker';
+@use '../../shared/button';
+
+:host {
+  display: contents;
+}
+
+.closing-section h2 {
+  font-family:Fraunces,serif;
+  font-weight:600;
+  letter-spacing:-.06em;
+  line-height:.94;
+}
+
+.closing-section {
+  padding:89px 0;
+  background:var(--coral);
+  color:#fff;
+}
+
+.closing-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;
+}
+
+.closing-section h2 {
+  margin:23px 0 0;
+  font-size:clamp(53px, 6vw, 78px);
+}
+
+.closing-section h2 i {
+  color:#fff0c5;
+  font-style:normal;
+}
+
+.closing-copy {
+  align-self:end;
+  max-width:380px;
+  font-size:17px;
+  line-height:1.5;
+}
+
+@media (max-width:760px) {
+  .closing-section {
+    padding:73px 0;
+  }
+
+  .closing-grid {
+    grid-template-columns:1fr;
+    gap:45px;
+  }
+}
