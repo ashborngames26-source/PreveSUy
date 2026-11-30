@@ -42,3 +42,12 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Datos locales, secretos y herramientas (no deben subirse al repositorio)
+/data
+.env
+.env.*
+!.env.example
+.vercel
+/.tools
+*.msi

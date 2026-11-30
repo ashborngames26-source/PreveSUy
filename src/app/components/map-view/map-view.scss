@@ -1,0 +1,197 @@
+:host {
+  display: block;
+}
+
+.public-map-layout {
+  position:relative;
+}
+
+.public-map-wrap {
+  width:min(100%,700px);
+  margin:24px auto 8px;
+  padding:18px 20px 12px;
+  border:1px solid rgba(255,255,255,.16);
+  background:#e6eee8;
+  color:var(--ink);
+}
+
+.public-uruguay-map {
+  display:block;
+  width:auto;
+  height:min(58vh,520px);
+  min-height:340px;
+  max-width:100%;
+  margin:0 auto;
+  aspect-ratio:10 / 13;
+}
+
+.public-map-department {
+  cursor:pointer;
+  outline:none;
+}
+
+.public-map-department path {
+  fill:#93bba9;
+  stroke:#f8f3e9;
+  stroke-width:1.15;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+  transition:fill .16s,filter .16s;
+}
+
+.public-map-department:nth-child(3n) path {
+  fill:#a7c9b9;
+}
+
+.public-map-department:nth-child(4n) path {
+  fill:#7da892;
+}
+
+.public-map-department:hover path,
+.public-map-department:focus path,
+.public-map-department.active path {
+  fill:var(--coral);
+  filter:drop-shadow(0 2px 3px rgba(23,61,59,.3));
+}
+
+.public-map-department text {
+  fill:var(--deep);
+  font:700 9px "DM Sans",sans-serif;
+  text-anchor:middle;
+  paint-order:stroke;
+  stroke:#edf5ee;
+  stroke-width:2px;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+
+.public-map-department:hover text,
+.public-map-department:focus text,
+.public-map-department.active text {
+  fill:#fff;
+  stroke:var(--coral);
+}
+
+.public-map-credit {
+  margin-top:8px;
+  color:rgba(23,61,59,.58);
+  font-size:9px;
+  text-align:center;
+}
+
+.public-map-popup-backdrop {
+  position:absolute;
+  z-index:3;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(10,35,35,.52);
+}
+
+.public-map-popup {
+  width:min(390px,100%);
+  max-height:90%;
+  overflow:auto;
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:0 16px 45px rgba(0,0,0,.28);
+}
+
+.public-map-popup header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 18px;
+  background:var(--coral);
+  color:#fff;
+}
+
+.public-map-popup header small {
+  color:#fff0c5;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.12em;
+}
+
+.public-map-popup h4 {
+  margin:5px 0 0;
+  font:600 26px Fraunces,serif;
+}
+
+.public-map-popup header button {
+  width:32px;
+  height:32px;
+  border:1px solid rgba(255,255,255,.55);
+  background:transparent;
+  color:#fff;
+  font-size:22px;
+  cursor:pointer;
+}
+
+.public-map-table {
+  padding:12px 18px 17px;
+}
+
+.public-map-table-head,
+.public-map-table-row {
+  display:grid;
+  grid-template-columns:1fr 1fr 1.4fr;
+  gap:10px;
+  align-items:center;
+  padding:9px 3px;
+  border-bottom:1px solid var(--line);
+}
+
+.public-map-table-head {
+  color:rgba(23,61,59,.58);
+  font-size:9px;
+  text-transform:uppercase;
+}
+
+.public-map-table-row {
+  font-size:12px;
+}
+
+.public-map-table-row b {
+  color:var(--coral);
+}
+
+.public-map-table-row span:last-child {
+  text-align:right;
+}
+
+.public-map-table > p,
+.map-loading,
+.map-error {
+  margin:12px 0;
+  text-align:center;
+  font-size:12px;
+}
+
+.map-error {
+  color:#8a3224;
+}
+
+@media (max-width:760px) {
+  .public-map-wrap {
+    padding:10px 8px;
+  }
+
+  .public-uruguay-map {
+    height:min(54vh,430px);
+    min-height:320px;
+  }
+
+  .public-map-credit {
+    font-size:8px;
+  }
+
+  .public-map-popup-backdrop {
+    padding:10px;
+  }
+
+  .public-map-popup {
+    width:100%;
+  }
+}

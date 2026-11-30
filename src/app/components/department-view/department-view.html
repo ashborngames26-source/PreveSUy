@@ -1,0 +1,31 @@
+<div class="department-toolbar">
+  <div><strong>Casos registrados por departamento</strong><span>Seleccioná un departamento para ver su evolución</span></div>
+  <label class="select-wrap">Departamento
+    <select [value]="selectedDepartment()" (change)="select($any($event.target).value)">
+      @for (department of departments(); track department.name) {
+        <option [value]="department.name">{{ department.name }}</option>
+      }
+    </select>
+  </label>
+</div>
+<div class="department-detail">
+  <div class="department-focus">
+    <span>DEPARTAMENTO SELECCIONADO</span>
+    <h4>{{ selected().name }}</h4>
+    <strong>{{ selected().y2024 }}</strong>
+    <small>casos registrados en 2024</small>
+  </div>
+  <div class="mini-years">
+    @for (item of years(); track item.year) {
+      <div><span>{{ item.year }}</span><i [style.height.%]="barHeight(item.value)"></i><b>{{ item.value }}</b></div>
+    }
+  </div>
+</div>
+<div class="department-ranking">
+  <span class="ranking-title">Los seis mayores registros de 2024</span>
+  @for (department of top(); track department.name; let index = $index) {
+    <button type="button" [class.selected]="selectedDepartment() === department.name" (click)="select(department.name)">
+      <em>0{{ index + 1 }}</em><span>{{ department.name }}</span><b>{{ department.y2024 }}</b>
+    </button>
+  }
+</div>

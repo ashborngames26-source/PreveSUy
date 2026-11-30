@@ -1,0 +1,47 @@
+<section class="risk-section" id="senales">
+  <div class="shell">
+    <div class="section-intro risk-intro">
+      <div><div class="kicker"><span></span> Reconocer para cuidar</div><h2>Las señales<br><i>merecen atención.</i></h2></div>
+      <p>Una señal aislada no explica lo que vive una persona. Lo importante es observar cambios, acercarse con respeto y conectar con apoyo.</p>
+    </div>
+    <div class="risk-layout">
+      <div class="risk-column">
+        <div class="risk-column-heading">
+          <span class="risk-icon risk-icon-coral">!</span>
+          <div><h3>Factores de riesgo</h3><p>Situaciones que pueden aumentar la vulnerabilidad, especialmente cuando se acumulan.</p></div>
+        </div>
+        <ul class="risk-list">
+          @for (item of riskItems(); track item.id) {
+            <li><span>0{{ item.sort_order }}</span><b>{{ item.title }}</b><small>{{ item.body }}</small></li>
+          }
+        </ul>
+      </div>
+      <div class="risk-column protect-column">
+        <div class="risk-column-heading">
+          <span class="risk-icon risk-icon-yellow">+</span>
+          <div><h3>Factores protectores</h3><p>Apoyos y condiciones que ayudan a atravesar una crisis acompañada.</p></div>
+        </div>
+        <ul class="risk-list">
+          @for (item of protectiveItems(); track item.id) {
+            <li><span>0{{ item.sort_order }}</span><b>{{ item.title }}</b><small>{{ item.body }}</small></li>
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="response-panel" id="respuesta">
+      <div class="response-title">
+        <span class="response-number">01</span>
+        <div><div class="kicker light"><span></span> Si estás con alguien ahora</div><h3>Qué hacer ante una situación de riesgo</h3></div>
+      </div>
+      <div class="response-steps">
+        @for (item of responseItems(); track item.id) {
+          <div><strong>{{ item.title }}</strong><p>{{ item.body }}</p></div>
+        }
+      </div>
+      <div class="response-actions">
+        <a class="button button-light" href="tel:08000767">Línea Vida 0800 0767 <b>↗</b></a>
+        <a href="tel:911">Emergencias 911 <span>↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>

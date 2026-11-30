@@ -2,9 +2,10 @@
   "name": "prevesuy",
   "version": "0.0.0",
   "scripts": {
-    "start": "ng serve --host 127.0.0.1 --port 4200",
+    "start": "node --env-file-if-exists=.env node_modules/@angular/cli/bin/ng.js serve --host 127.0.0.1 --port 4200",
     "build": "ng build",
-    "test": "ng test"
+    "test": "ng test",
+    "migrar-a-turso": "node --env-file-if-exists=.env scripts/migrar-a-turso.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.8",
@@ -17,10 +18,9 @@
     "@angular/platform-server": "^22.1.0",
     "@angular/router": "^22.1.0",
     "@angular/ssr": "^22.1.8",
+    "@libsql/client": "^0.15.0",
     "@types/bcryptjs": "^2.4.6",
-    "@types/better-sqlite3": "^9.6.0",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.0.3",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
     "topojson-client": "^3.1.0",
@@ -35,5 +35,8 @@
     "@types/topojson-client": "^3.1.5",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

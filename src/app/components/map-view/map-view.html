@@ -1,0 +1,47 @@
+<div class="public-map-layout">
+  @if (loading()) { <p class="map-loading">Cargando mapa de departamentos...</p> }
+  @if (error()) { <p class="map-error" role="alert">{{ error() }}</p> }
+  <div class="public-map-wrap">
+    <svg class="public-uruguay-map" viewBox="0 0 500 650" role="group" aria-label="Mapa de Uruguay con límites de los 19 departamentos">
+      @for (shape of shapes(); track shape.name) {
+        <g
+          class="public-map-department"
+          [class.active]="selectedName() === shape.name"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Ver datos de ' + shape.name"
+          (click)="open(shape.name)"
+          (keydown.enter)="open(shape.name)"
+          (keydown.space)="$event.preventDefault(); open(shape.name)"
+        >
+          <title>{{ shape.name }}</title>
+          <path [attr.d]="shape.path" fill-rule="evenodd"></path>
+          <text [attr.x]="shape.labelX" [attr.y]="shape.labelY">{{ shape.code }}</text>
+        </g>
+      }
+    </svg>
+    <div class="public-map-credit">Límites departamentales: alotropico/uruguay.geo · derivado de datos HDX</div>
+  </div>
+  @if (selectedName()) {
+    <div class="public-map-popup-backdrop" (click)="close()">
+      <section class="public-map-popup" role="dialog" aria-modal="true" [attr.aria-label]="'Datos de ' + selectedName()" (click)="$event.stopPropagation()">
+        <header>
+          <div><small>DATOS DISPONIBLES</small><h4>{{ selectedName() }}</h4></div>
+          <button type="button" aria-label="Cerrar datos" (click)="close()">×</button>
+        </header>
+        <div class="public-map-table">
+          <div class="public-map-table-head"><span>Año</span><span>Casos</span><span>Tasa / 100.000</span></div>
+          @for (row of selectedRows(); track row.year) {
+            <div class="public-map-table-row">
+              <b>{{ row.year }}</b>
+              <span>{{ row.cases ?? '—' }}</span>
+              <span>{{ row.rate === null ? '—' : rateLabel(row.rate) }}</span>
+            </div>
+          } @empty {
+            <p>No hay registros cargados para este departamento.</p>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,73 @@
+@use '../../shared/shell';
+@use '../../shared/kicker';
+@use '../../shared/section-intro';
+
+:host {
+  display: contents;
+}
+
+.news-section {
+  padding:112px 0 118px;
+  background:var(--paper);
+}
+
+.news-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-top:58px;
+}
+
+.news-card {
+  display:flex;
+  min-height:280px;
+  flex-direction:column;
+  padding:24px 24px 22px;
+  background:#fff;
+  border-top:3px solid var(--coral);
+}
+
+.news-card time {
+  color:var(--coral);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.news-card h3 {
+  margin:18px 0 12px;
+  font-family:Fraunces,serif;
+  font-size:28px;
+  line-height:1.05;
+  letter-spacing:-.04em;
+}
+
+.news-card p {
+  margin:0;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.news-body {
+  margin-top:14px;
+  color:rgba(23,61,59,.72);
+  font-size:13px;
+}
+
+.news-empty {
+  margin:48px 0 0;
+  color:rgba(23,61,59,.62);
+  font-size:15px;
+}
+
+@media (max-width:760px) {
+  .news-section {
+    padding:80px 0 86px;
+  }
+
+  .news-grid {
+    grid-template-columns:1fr;
+    margin-top:36px;
+  }
+}

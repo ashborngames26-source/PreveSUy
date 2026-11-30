@@ -1,0 +1,30 @@
+@use '../../shared/shell';
+
+:host {
+  display: contents;
+}
+
+.site-footer {
+  background:var(--deep);
+  color:rgba(255,255,255,.62);
+  padding:19px 0;
+  font-size:11px;
+}
+
+.footer-content {
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.footer-content strong,
+.footer-content a {
+  color:#fff;
+}
+
+@media (max-width:760px) {
+  .footer-content {
+    flex-direction:column;
+    gap:9px;
+  }
+}

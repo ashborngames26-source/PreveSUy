@@ -1,0 +1,34 @@
+<section class="data-section" id="datos">
+  <div class="shell">
+    <div class="section-intro data-intro">
+      <div><div class="kicker"><span></span> Mirar para comprender</div><h2>Los datos también<br><i>cuidan.</i></h2></div>
+      <p>Conocer las tendencias ayuda a orientar políticas, recursos y conversaciones en cada departamento. Explorá los registros oficiales del país.</p>
+    </div>
+    <div class="stat-ribbon">
+      <div class="stat-item"><strong>10</strong><span>años de<br>evolución</span></div>
+      <div class="stat-item"><strong>19</strong><span>departamentos<br>en el registro</span></div>
+      <div class="stat-item stat-highlight"><strong>668</strong><span>casos nacionales<br>en 2025</span></div>
+      <div class="source-note"><small>DATOS DEL DOCUMENTO</small><strong>MSP · INE</strong><span>Serie nacional 2016–2025<br>Casos departamentales 2021–2024</span></div>
+    </div>
+    <div class="data-board">
+      <div class="board-header">
+        <div><span class="board-label">Panel exploratorio</span><h3>{{ boardTitle() }}</h3></div>
+        <div class="view-switch" role="tablist" aria-label="Vista de datos">
+          <button type="button" role="tab" [class.active]="presentation() === 'chart' && view() === 'national'" [attr.aria-selected]="presentation() === 'chart' && view() === 'national'" (click)="showNational()">Nacional</button>
+          <button type="button" role="tab" [class.active]="presentation() === 'chart' && view() === 'department'" [attr.aria-selected]="presentation() === 'chart' && view() === 'department'" (click)="showDepartments()">Departamental</button>
+          <button type="button" role="tab" [class.active]="presentation() === 'map'" [attr.aria-selected]="presentation() === 'map'" (click)="showMap()">Mapa</button>
+        </div>
+      </div>
+
+      @if (presentation() === 'map') {
+        <app-map-view [rows]="departments()" />
+      } @else if (view() === 'national') {
+        <app-national-chart [data]="national()" />
+      } @else {
+        <app-department-view [rows]="departments()" />
+      }
+
+      <div class="board-footnote">Fuente: Ministerio de Salud Pública e Instituto Nacional de Estadística · 2026 es año en curso y no se presenta como total anual.</div>
+    </div>
+  </div>
+</section>

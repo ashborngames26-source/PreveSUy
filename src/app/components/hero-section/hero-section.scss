@@ -1,0 +1,293 @@
+@use '../../shared/shell';
+@use '../../shared/kicker';
+@use '../../shared/button';
+
+:host {
+  display: contents;
+}
+
+.hero {
+  min-height:625px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:62px;
+}
+
+.hero h1 {
+  font-family:Fraunces,serif;
+  font-weight:600;
+  letter-spacing:-.06em;
+  line-height:.94;
+}
+
+.hero h1 {
+  margin:24px 0 25px;
+  font-size:clamp(55px, 7vw, 89px);
+}
+
+.hero h1 i {
+  color:var(--coral);
+  font-style:normal;
+}
+
+.hero-lead {
+  max-width:440px;
+  font-size:18px;
+  line-height:1.55;
+}
+
+.hero-actions {
+  display:flex;
+  align-items:center;
+  gap:26px;
+  margin-top:34px;
+}
+
+.under-link {
+  border-bottom:1px solid var(--ink);
+  padding-bottom:5px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.under-link span {
+  color:var(--coral);
+  margin-left:7px;
+}
+
+.hero-meta {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:53px;
+  color:rgba(23,61,59,.64);
+  font-size:11px;
+}
+
+.meta-pin {
+  color:var(--coral);
+  font-size:19px;
+}
+
+.meta-divider {
+  width:26px;
+  border-top:1px solid var(--line);
+}
+
+.hero-visual {
+  position:relative;
+  height:465px;
+  overflow:hidden;
+  background:var(--mint);
+  isolation:isolate;
+}
+
+.hero-visual:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  opacity:.34;
+  background-image:linear-gradient(135deg, transparent 24%, rgba(255,255,255,.5) 25%, transparent 26%),linear-gradient(45deg, transparent 24%, rgba(23,61,59,.1) 25%, transparent 26%);
+  background-size:42px 42px;
+}
+
+.visual-sun {
+  position:absolute;
+  top:35px;
+  right:88px;
+  width:254px;
+  height:254px;
+  border-radius:50%;
+  background:var(--yellow);
+}
+
+.visual-ring {
+  position:absolute;
+  border:1px solid rgba(23,61,59,.24);
+  border-radius:50%;
+}
+
+.ring-a {
+  top:140px;
+  left:35px;
+  width:435px;
+  height:176px;
+  transform:rotate(-22deg);
+}
+
+.ring-b {
+  top:95px;
+  left:2px;
+  width:478px;
+  height:252px;
+  transform:rotate(20deg);
+}
+
+.person {
+  position:absolute;
+  bottom:33px;
+  width:138px;
+  height:271px;
+}
+
+.person-head {
+  position:absolute;
+  top:0;
+  left:29px;
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  background:#efa779;
+}
+
+.person-body {
+  position:absolute;
+  bottom:0;
+  left:5px;
+  width:127px;
+  height:190px;
+  border-radius:75px 75px 8px 8px;
+  background:#d65d4e;
+}
+
+.person-arm {
+  position:absolute;
+  top:136px;
+  width:90px;
+  height:24px;
+  border-radius:20px;
+  background:#d65d4e;
+}
+
+.person-a {
+  left:63px;
+}
+
+.person-a .person-arm {
+  right:-45px;
+  transform:rotate(-19deg);
+}
+
+.person-b {
+  right:54px;
+  transform:scale(.92);
+}
+
+.person-b .person-head {
+  background:var(--coral);
+}
+
+.person-b .person-body,
+.person-b .person-arm {
+  background:var(--deep);
+}
+
+.person-b .person-arm {
+  left:-45px;
+  transform:rotate(22deg);
+}
+
+.speech {
+  position:absolute;
+  top:57px;
+  left:54px;
+  padding:16px 21px;
+  border-radius:2px 19px 19px 19px;
+  background:#fff;
+  box-shadow:9px 10px 0 rgba(23,61,59,.1);
+  font-family:Fraunces,serif;
+  font-size:18px;
+  line-height:1.04;
+}
+
+.visual-star {
+  position:absolute;
+  color:var(--coral);
+  font-size:22px;
+}
+
+.star-a {
+  top:25px;
+  left:32px;
+}
+
+.star-b {
+  right:26px;
+  bottom:52px;
+  font-size:14px;
+}
+
+.visual-label {
+  position:absolute;
+  right:22px;
+  bottom:20px;
+  color:rgba(23,61,59,.55);
+  font-size:9px;
+  line-height:1.35;
+  letter-spacing:.14em;
+  text-align:right;
+}
+
+.visual-label strong {
+  color:var(--coral);
+  font-weight:700;
+}
+
+@media (max-width:760px) {
+  .hero {
+    grid-template-columns:1fr;
+    gap:33px;
+    padding:64px 0 72px;
+  }
+
+  .hero h1 {
+    font-size:clamp(50px, 14vw, 72px);
+  }
+
+  .hero-actions {
+    flex-wrap:wrap;
+    gap:18px;
+  }
+
+  .hero-meta {
+    margin-top:34px;
+    flex-wrap:wrap;
+  }
+
+  .hero-visual {
+    height:340px;
+  }
+
+  .visual-sun {
+    width:190px;
+    height:190px;
+    right:38px;
+  }
+
+  .person {
+    transform:scale(.72);
+    bottom:3px;
+  }
+
+  .person-a {
+    left:24px;
+  }
+
+  .person-b {
+    right:8px;
+    transform:scale(.68);
+  }
+
+  .speech {
+    top:29px;
+    left:24px;
+    font-size:15px;
+  }
+
+  .visual-label {
+    right:15px;
+    bottom:14px;
+  }
+}
