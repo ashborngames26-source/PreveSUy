@@ -20,25 +20,26 @@
 .care-card {
   min-height:260px;
   position:relative;
-  padding:24px 25px;
-  border-top:1px solid var(--ink);
+  padding:30px 30px;
+  border-top:0;
+  border-radius:var(--radius-lg);
 }
 
 .care-card > span {
-  font-size:11px;
+  font-size:13px;
   font-weight:700;
   opacity:.65;
 }
 
 .care-card h3 {
   margin:40px 0 12px;
-  font-family:Fraunces,serif;
-  font-size:35px;
+  font-family:var(--font-display);
+  font-size:32px;
 }
 
 .care-card p {
   max-width:280px;
-  font-size:14px;
+  font-size:15.5px;
   line-height:1.5;
 }
 
@@ -50,15 +51,15 @@
 }
 
 .coral-card {
-  background:#f0ae95;
+  background:#f4cbbb;
 }
 
 .mint-card {
-  background:#cce9dc;
+  background:#d3e8de;
 }
 
 .yellow-card {
-  background:#f0dda4;
+  background:#f6e7b9;
 }
 
 @media (max-width:760px) {

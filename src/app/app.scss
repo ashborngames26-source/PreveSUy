@@ -1,13 +1,4 @@
-:host {
-  --ink:#173d3b;
-  --deep:#0d3738;
-  --coral:#e86f55;
-  --yellow:#f4ca62;
-  --mint:#d8eee2;
-  --paper:#f8f3e9;
-  --blue:#b7d5e1;
-  --line:rgba(23,61,59,.18);
-  display:block;
+:host { display:block;
   color:var(--ink);
 }
 

@@ -10,10 +10,28 @@
       <div class="news-grid">
         @for (item of news(); track item.id) {
           <article class="news-card">
-            <time [attr.datetime]="item.published_at">{{ newsDate(item.published_at) }}</time>
-            <h3>{{ item.title }}</h3>
-            <p>{{ item.summary }}</p>
-            <p class="news-body">{{ item.body }}</p>
+            @if (item.image_url) {
+              <img class="news-image" [src]="item.image_url" [alt]="item.image_alt ?? ''" loading="lazy" decoding="async" width="800" height="500" />
+            }
+            <div class="news-content">
+              <div class="news-meta">
+                <time [attr.datetime]="item.published_at">{{ newsDate(item.published_at) }}</time>
+                @if (item.source_name) { <span class="news-source">{{ item.source_name }}</span> }
+              </div>
+              <h3>{{ item.title }}</h3>
+              <p class="news-summary">{{ item.summary }}</p>
+              @if (item.body) {
+                <details class="news-more">
+                  <summary>Leer más</summary>
+                  <p class="news-body">{{ item.body }}</p>
+                </details>
+              }
+              @if (item.source_url; as url) {
+                <a class="news-link" [href]="url" target="_blank" rel="noopener noreferrer">
+                  Leer la nota original <span aria-hidden="true">↗</span><span class="sr-only">(se abre en otra pestaña)</span>
+                </a>
+              }
+            </div>
           </article>
         }
       </div>

@@ -5,16 +5,19 @@ import { CareSection } from './components/care-section/care-section';
 import { ClosingSection } from './components/closing-section/closing-section';
 import { CrisisBar } from './components/crisis-bar/crisis-bar';
 import { DataSection } from './components/data-section/data-section';
+import { MythsSection } from './components/myths-section/myths-section';
 import { HeroSection } from './components/hero-section/hero-section';
 import { NewsSection } from './components/news-section/news-section';
 import { RiskSection } from './components/risk-section/risk-section';
 import { SiteFooter } from './components/site-footer/site-footer';
 import { SiteHeader } from './components/site-header/site-header';
+import { SourcesSection } from './components/sources-section/sources-section';
+import { TalkSection } from './components/talk-section/talk-section';
 
 /** Página pública: carga los datos una vez y se los pasa a cada sección. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SiteHeader, HeroSection, CrisisBar, DataSection, NewsSection, RiskSection, CareSection, ClosingSection, SiteFooter],
+  imports: [RouterOutlet, SiteHeader, HeroSection, CrisisBar, DataSection, NewsSection, RiskSection, MythsSection, CareSection, TalkSection, SourcesSection, ClosingSection, SiteFooter],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

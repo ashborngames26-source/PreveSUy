@@ -1,0 +1,144 @@
+@use '../../shared/shell';
+@use '../../shared/kicker';
+@use '../../shared/section-intro';
+
+:host {
+  display: contents;
+}
+
+.sources-section {
+  padding:104px 0 112px;
+  background:#fff;
+}
+
+.sources-grid {
+  display:grid;
+  grid-template-columns:1fr 1.15fr;
+  gap:20px;
+  margin-top:56px;
+}
+
+.sources-panel {
+  padding:34px;
+  border-radius:var(--radius-lg);
+  background:var(--paper);
+}
+
+.sources-panel h3 {
+  margin:0 0 14px;
+  font-family:var(--font-display);
+  font-size:26px;
+  font-weight:600;
+}
+
+.sources-panel .dates-title {
+  margin-top:34px;
+}
+
+.notes-list,
+.source-list,
+.dates-list {
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.notes-list li {
+  padding:15px 0;
+  border-top:1px solid var(--line);
+}
+
+.notes-list strong {
+  display:block;
+  font-size:17px;
+}
+
+.notes-list p {
+  margin:4px 0 0;
+  color:rgba(var(--ink-rgb),.84);
+  font-size:16px;
+  line-height:1.6;
+}
+
+.source-list li + li {
+  margin-top:10px;
+}
+
+.source-list a,
+.source-static {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:15px 18px;
+  border-radius:var(--radius-md);
+  background:#fff;
+  box-shadow:var(--shadow-sm);
+  transition:transform .18s, box-shadow .18s;
+}
+
+.source-list a:hover {
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-md);
+}
+
+.source-text strong {
+  display:block;
+  font-size:16px;
+  line-height:1.35;
+}
+
+.source-text small {
+  display:block;
+  margin-top:3px;
+  color:rgba(var(--ink-rgb),.72);
+  font-size:14.5px;
+  line-height:1.45;
+}
+
+.source-arrow {
+  flex:0 0 auto;
+  color:var(--coral);
+  font-size:20px;
+  font-weight:700;
+}
+
+.dates-list li {
+  display:grid;
+  grid-template-columns:150px 1fr;
+  gap:14px;
+  padding:13px 0;
+  border-top:1px solid var(--line);
+  font-size:16px;
+}
+
+.dates-list b {
+  color:var(--teal-dark);
+  font-family:var(--font-display);
+  font-size:18px;
+}
+
+@media (max-width:980px) {
+  .sources-grid {
+    grid-template-columns:1fr;
+  }
+}
+
+@media (max-width:760px) {
+  .sources-section {
+    padding:72px 0 78px;
+  }
+
+  .sources-grid {
+    margin-top:38px;
+  }
+
+  .sources-panel {
+    padding:26px 22px;
+  }
+
+  .dates-list li {
+    grid-template-columns:1fr;
+    gap:2px;
+  }
+}

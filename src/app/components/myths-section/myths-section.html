@@ -1,0 +1,18 @@
+@if (myths().length > 0) {
+  <section class="myths-section" id="mitos">
+    <div class="shell">
+      <div class="section-intro">
+        <div><div class="kicker"><span></span> Mitos y realidades</div><h2>Lo que se dice<br><i>y lo que sabemos.</i></h2></div>
+        <p>Las ideas equivocadas alejan a las personas de la ayuda. Conocer los hechos permite conversar con más confianza.</p>
+      </div>
+      <div class="myth-grid">
+        @for (item of myths(); track item.id) {
+          <article class="myth-card">
+            <div class="myth-claim"><span class="myth-tag">Mito</span><p>{{ item.title }}</p></div>
+            <div class="myth-fact"><span class="myth-tag myth-tag-fact">Realidad</span><p>{{ item.body }}</p></div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}

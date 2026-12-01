@@ -15,18 +15,18 @@
 }
 
 .chart-header strong {
-  font-size:15px;
+  font-size:17px;
 }
 
 .chart-header span {
   color:rgba(255,255,255,.58);
-  font-size:11px;
+  font-size:13px;
   margin-top:4px;
 }
 
 .chart-legend {
   color:rgba(255,255,255,.67);
-  font-size:10px;
+  font-size:12px;
 }
 
 .chart-legend i {
@@ -34,7 +34,8 @@
   width:8px;
   height:8px;
   margin-right:7px;
-  background:var(--coral);
+  background:var(--coral-soft);
+  border-radius:50%;
 }
 
 .chart-shell {
@@ -51,7 +52,7 @@
   flex-direction:column;
   justify-content:space-between;
   color:rgba(255,255,255,.47);
-  font-size:10px;
+  font-size:12px;
   padding-bottom:3px;
 }
 
@@ -79,9 +80,10 @@
   display:block;
   width:48%;
   min-width:10px;
-  max-width:30px;
-  background:var(--coral);
-  opacity:.84;
+  max-width:34px;
+  background:var(--coral-soft);
+  border-radius:8px 8px 0 0;
+  opacity:1;
   transition:height .3s, background .2s;
 }
 
@@ -94,14 +96,14 @@
   position:absolute;
   bottom:calc(var(--value-height) + 5px);
   color:rgba(255,255,255,.72);
-  font-size:9px;
+  font-size:11px;
 }
 
 .bar-column small {
   position:absolute;
   bottom:-23px;
   color:rgba(255,255,255,.57);
-  font-size:10px;
+  font-size:12px;
 }
 
 .rate-strip {
@@ -114,13 +116,13 @@
 
 .rate-strip > span {
   color:var(--yellow);
-  font-size:10px;
+  font-size:12px;
   text-transform:uppercase;
   letter-spacing:.1em;
 }
 
 .rate-strip strong {
-  font-size:12px;
+  font-size:13.5px;
 }
 
 .rate-list {
@@ -132,8 +134,9 @@
 .rate-list span {
   color:rgba(255,255,255,.67);
   border:1px solid rgba(255,255,255,.15);
-  padding:4px 6px;
-  font-size:9px;
+  padding:5px 11px;
+  font-size:11px;
+  border-radius:var(--radius-pill);
 }
 
 .rate-list b {

@@ -1,0 +1,101 @@
+@use '../../shared/shell';
+@use '../../shared/kicker';
+@use '../../shared/section-intro';
+
+:host {
+  display: contents;
+}
+
+.myths-section {
+  padding:104px 0 112px;
+  background:var(--sage);
+}
+
+.myth-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+  gap:20px;
+  margin-top:56px;
+}
+
+.myth-card {
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border-radius:var(--radius-lg);
+  background:#fff;
+  box-shadow:var(--shadow-sm);
+}
+
+.myth-claim,
+.myth-fact {
+  padding:24px 26px;
+}
+
+.myth-claim {
+  background:#f7ded3;
+}
+
+.myth-fact {
+  flex:1;
+}
+
+.myth-tag {
+  display:inline-block;
+  margin-bottom:10px;
+  padding:3px 12px;
+  border-radius:var(--radius-pill);
+  background:var(--coral);
+  color:#fff;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.myth-tag-fact {
+  background:var(--teal);
+}
+
+.myth-claim p {
+  margin:0;
+  font-family:var(--font-display);
+  font-size:19px;
+  font-weight:600;
+  line-height:1.35;
+}
+
+.myth-fact p {
+  margin:0;
+  color:rgba(var(--ink-rgb),.88);
+  font-size:16.5px;
+  line-height:1.6;
+}
+
+.myth-card:last-child:nth-child(3n + 1) {
+  grid-column:1 / -1;
+  flex-direction:row;
+}
+
+.myth-card:last-child:nth-child(3n + 1) .myth-claim {
+  flex:0 0 38%;
+}
+
+@media (max-width:760px) {
+  .myths-section {
+    padding:72px 0 78px;
+  }
+
+  .myth-grid {
+    grid-template-columns:1fr;
+    margin-top:38px;
+  }
+
+  .myth-card:last-child:nth-child(3n + 1) {
+    flex-direction:column;
+  }
+
+  .myth-card:last-child:nth-child(3n + 1) .myth-claim {
+    flex:none;
+  }
+}

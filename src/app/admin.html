@@ -28,13 +28,85 @@
               <div class="draft-toolbar"><button type="button" (click)="addDepartmentDraft()">+ Agregar fila</button><button class="save-all" type="button" (click)="saveAllDepartments()">Agregar todo ↗</button></div><div class="draft-list">@for (draft of departmentDrafts(); track draft.id) { <div class="draft-row department-draft"><select [(ngModel)]="draft.department" [name]="'draft-department-' + draft.id"><option value="" disabled>Departamento</option>@for (name of departmentNames(); track name) { <option [value]="name">{{ name }}</option> }</select><input type="number" [max]="currentYear" [(ngModel)]="draft.year" [name]="'draft-year-' + draft.id" placeholder="Año"><input type="number" [(ngModel)]="draft.cases" [name]="'draft-cases-' + draft.id" placeholder="Casos"><input type="text" [(ngModel)]="draft.rate" [name]="'draft-rate-' + draft.id" placeholder="Tasa"><button class="danger" type="button" (click)="removeDepartmentDraft(draft.id)">×</button></div> }</div><details class="records-fold"><summary>Ver y editar {{ departments().length }} registros existentes <b>⌄</b></summary><div class="data-table department-table"><div class="table-head"><span>Departamento</span><span>Año</span><span>Casos</span><span>Tasa</span><span></span></div>@for (row of departments(); track row.department + row.year) { <form (submit)="updateDepartment(row, $event)"><input name="department" [value]="row.department"><input name="year" type="number" [max]="currentYear" [value]="row.year"><input name="cases" type="number" [value]="row.cases ?? ''"><input name="rate" type="text" [value]="row.rate ?? ''"><button type="submit">Guardar</button><button class="danger" type="button" (click)="removeDepartment(row)">Eliminar</button></form> }</div></details></section>
             }
             @if (openSection() === 'content') {
-              <section class="admin-card"><div class="card-heading"><div><small>PREVENCIÓN</small><h3>Factores y recomendaciones</h3></div><span>Texto visible en la página</span></div><form class="content-add" (submit)="addContent($event)"><select name="section"><option value="risk">Factor de riesgo</option><option value="protective">Factor protector</option><option value="response">Recomendación</option></select><input name="title" placeholder="Título" required><textarea name="body" placeholder="Descripción" required></textarea><button type="submit">Agregar contenido +</button></form><div class="content-list">@for (item of content(); track item.id) { <div class="content-row"><label><small>{{ item.section }}</small><input #titleInput [value]="item.title"></label><textarea #bodyInput>{{ item.body }}</textarea><button type="button" (click)="updateContent(item, titleInput.value, bodyInput.value)">Guardar</button><button class="danger" type="button" (click)="removeContent(item.id)">Eliminar</button></div> }</div></section>
+              <section class="admin-card">
+                <div class="card-heading"><div><small>PREVENCIÓN</small><h3>Contenido informativo</h3></div><span>Texto visible en la página: señales, mitos, cómo conversar, fuentes y fechas</span></div>
+                <form class="content-add" (submit)="addContent($event)">
+                  <select name="section">
+                    @for (option of sectionOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                  </select>
+                  <input name="title" placeholder="Título (en «Mito y realidad», escribí el mito)" maxlength="300" required>
+                  <textarea name="body" placeholder="Descripción (en «Mito y realidad», escribí la realidad)" maxlength="2000" required></textarea>
+                  <input name="url" type="url" placeholder="Enlace (solo para fuentes oficiales, empieza con https://)" maxlength="500">
+                  <button type="submit">Agregar contenido +</button>
+                </form>
+                <div class="content-list">
+                  @for (item of content(); track item.id) {
+                    <div class="content-row">
+                      <label><small>{{ sectionLabel(item.section) }}</small><input #titleInput [value]="item.title" maxlength="300"></label>
+                      <textarea #bodyInput maxlength="2000">{{ item.body }}</textarea>
+                      <input #urlInput type="url" placeholder="Enlace (opcional)" [value]="item.url ?? ''" maxlength="500">
+                      <button type="button" (click)="updateContent(item, titleInput.value, bodyInput.value, urlInput.value)">Guardar</button>
+                      <button class="danger" type="button" (click)="removeContent(item.id)">Eliminar</button>
+                    </div>
+                  }
+                </div>
+              </section>
             }
             @if (openSection() === 'resources') {
               <section class="admin-card"><div class="card-heading"><div><small>AYUDA</small><h3>Recursos y teléfonos</h3></div><span>Se muestran en la banda de ayuda</span></div><form class="content-add resource-add" (submit)="addResource($event)"><input name="name" placeholder="Nombre" required><input name="phone" placeholder="Teléfono" required><input name="description" placeholder="Descripción" required><select name="priority"><option value="urgent">Urgente</option><option value="normal">Normal</option></select><button type="submit">Agregar recurso +</button></form><div class="content-list">@for (item of resources(); track item.id) { <div class="content-row resource-row"><input #resourceName [value]="item.name"><input #resourcePhone [value]="item.phone"><input #resourceDescription [value]="item.description"><button type="button" (click)="updateResource(item, resourceName.value, resourcePhone.value, resourceDescription.value)">Guardar</button><button class="danger" type="button" (click)="removeResource(item.id)">Eliminar</button></div> }</div></section>
             }
             @if (openSection() === 'news') {
-              <section class="admin-card"><div class="card-heading"><div><small>NOTICIAS</small><h3>Publicar una novedad</h3></div><span>Aparece en la sección Noticias del sitio</span></div><form class="content-add news-add" (submit)="addNews($event)"><input name="title" placeholder="Título" maxlength="180" required><input name="summary" placeholder="Resumen breve" maxlength="500" required><input name="publishedAt" type="date" [value]="today" required><textarea name="body" placeholder="Texto de la noticia" maxlength="5000" required></textarea><button type="submit">Publicar noticia +</button></form><div class="content-list">@for (item of news(); track item.id) { <div class="content-row news-row"><label><small>{{ item.published_at }}</small><input #newsTitle [value]="item.title" maxlength="180"></label><input #newsSummary [value]="item.summary" maxlength="500"><textarea #newsBody maxlength="5000">{{ item.body }}</textarea><input #newsPublished type="date" [value]="item.published_at"><button type="button" (click)="updateNews(item, newsTitle.value, newsSummary.value, newsBody.value, newsPublished.value)">Guardar</button><button class="danger" type="button" (click)="removeNews(item.id)">Eliminar</button></div> } @empty { <p class="empty-users">Todavía no hay noticias cargadas.</p> }</div></section>
+              <section class="admin-card">
+                <div class="card-heading"><div><small>NOTICIAS</small><h3>Publicar una novedad</h3></div><span>Podés agregar una imagen y un enlace a la nota original de otro sitio</span></div>
+                <form class="content-add news-add" (submit)="addNews($event)">
+                  <input name="title" placeholder="Título" maxlength="180" required>
+                  <input name="summary" placeholder="Resumen breve" maxlength="500" required>
+                  <input name="publishedAt" type="date" [value]="today" required>
+                  <textarea name="body" placeholder="Texto de la noticia (opcional si agregás el enlace a la nota original)" maxlength="5000"></textarea>
+                  <input class="span-2" name="sourceName" placeholder="Medio o fuente (ej.: Ministerio de Salud Pública)" maxlength="120">
+                  <input name="sourceUrl" type="url" placeholder="Enlace a la nota original (https://…)" maxlength="500">
+                  <div class="image-field span-all">
+                    @if (newsImage(); as image) {
+                      <div class="image-preview">
+                        <img [src]="image.url" alt="Vista previa de la imagen elegida">
+                        <button class="danger" type="button" (click)="clearNewsImage()">Quitar imagen</button>
+                      </div>
+                    } @else {
+                      <label class="file-pick">
+                        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onNewsImage($event)">
+                        <span>{{ imageBusy() ? 'Procesando imagen…' : '+ Agregar imagen (JPG, PNG o WebP)' }}</span>
+                      </label>
+                    }
+                    <input name="imageAlt" placeholder="Descripción breve de la imagen (obligatoria si agregás una)" maxlength="200">
+                  </div>
+                  <button type="submit" [disabled]="imageBusy()">Publicar noticia +</button>
+                </form>
+                <div class="content-list">
+                  @for (item of news(); track item.id) {
+                    <div class="content-row news-row">
+                      <label><small>{{ item.published_at }}</small><input #newsTitle [value]="item.title" maxlength="180"></label>
+                      <input class="span-all" #newsSummary [value]="item.summary" maxlength="500">
+                      <textarea #newsBody maxlength="5000">{{ item.body }}</textarea>
+                      <input #newsPublished type="date" [value]="item.published_at">
+                      <input #newsSourceName placeholder="Medio o fuente" [value]="item.source_name ?? ''" maxlength="120">
+                      <input class="span-all" #newsSourceUrl type="url" placeholder="Enlace a la nota original" [value]="item.source_url ?? ''" maxlength="500">
+                      <div class="news-image-row">
+                        @if (item.image_url) { <img class="news-thumb" [src]="item.image_url" alt=""> }
+                        <div class="news-image-actions">
+                          <input #newsAlt placeholder="Descripción de la imagen" [value]="item.image_alt ?? ''" maxlength="200">
+                          <label class="file-pick file-pick-small">
+                            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="replaceNewsImage(item, $event, newsAlt.value)">
+                            <span>{{ item.image_url ? 'Cambiar imagen' : '+ Agregar imagen' }}</span>
+                          </label>
+                          @if (item.image_url) { <button class="danger" type="button" (click)="removeNewsImage(item)">Quitar imagen</button> }
+                        </div>
+                      </div>
+                      <button type="button" (click)="updateNews(item, newsTitle.value, newsSummary.value, newsBody.value, newsPublished.value, newsSourceName.value, newsSourceUrl.value, newsAlt.value)">Guardar</button>
+                      <button class="danger" type="button" (click)="removeNews(item.id)">Eliminar</button>
+                    </div>
+                  } @empty { <p class="empty-users">Todavía no hay noticias cargadas.</p> }
+                </div>
+              </section>
             }
             @if (openSection() === 'users' && user()?.role === 'owner') {
               <section class="user-management"><div class="user-management-heading"><div><small>OWNER / USUARIOS</small><h3>Administradores</h3><p>Listado ordenado por fecha de aprobación.</p></div><div class="user-filters"><button type="button" [class.active]="userFilter() === 'pending'" (click)="setUserFilter('pending')">Pendientes</button><button type="button" [class.active]="userFilter() === 'approved'" (click)="setUserFilter('approved')">Aprobados</button><button type="button" [class.active]="userFilter() === 'deleted'" (click)="setUserFilter('deleted')">Eliminados</button></div></div><div class="user-list"><div class="user-list-head"><span>Usuario</span><span>Estado</span><span>Fecha de aprobación</span><span></span></div>@for (managedUser of users(); track managedUser.id) { <div class="managed-user"><span><b>{{ managedUser.displayName }}</b><small>{{ managedUser.username }}</small></span><span class="status-chip" [class]="managedUser.status">{{ managedUser.status }}</span><span>{{ managedUser.approvedAt ? (managedUser.approvedAt | date:'dd/MM/yyyy HH:mm') : 'Pendiente' }}</span><span>@if (managedUser.status === 'pending') { <button type="button" (click)="decideUser(managedUser.id, 'approved')">Aprobar</button> } @if (managedUser.status === 'approved') { <button class="danger" type="button" (click)="decideUser(managedUser.id, 'deleted')">Eliminar</button> }</span></div> } @empty { <p class="empty-users">No hay usuarios en este estado.</p> }</div><div class="user-pagination"><button type="button" [disabled]="userPage() === 1" (click)="changeUserPage(userPage() - 1)">← Anterior</button><span>Página {{ userPage() }} de {{ userPages() }} · {{ userTotal() }} usuarios</span><button type="button" [disabled]="userPage() === userPages()" (click)="changeUserPage(userPage() + 1)">Siguiente →</button></div></section>

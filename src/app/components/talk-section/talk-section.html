@@ -1,0 +1,29 @@
+@if (doItems().length > 0 || avoidItems().length > 0) {
+  <section class="talk-section" id="conversar">
+    <div class="shell">
+      <div class="section-intro">
+        <div><div class="kicker"><span></span> Cómo conversar</div><h2>Palabras<br><i>que acompañan.</i></h2></div>
+        <p>No hay una frase perfecta. Lo que más ayuda es escuchar con calma y mostrar que la persona importa.</p>
+      </div>
+      <div class="talk-grid">
+        <div class="talk-panel talk-do">
+          <h3><span class="talk-icon" aria-hidden="true">✓</span> Qué decir y hacer</h3>
+          <ul>
+            @for (item of doItems(); track item.id) {
+              <li><strong>{{ item.title }}</strong><span>{{ item.body }}</span></li>
+            }
+          </ul>
+        </div>
+        <div class="talk-panel talk-avoid">
+          <h3><span class="talk-icon" aria-hidden="true">✕</span> Qué evitar</h3>
+          <ul>
+            @for (item of avoidItems(); track item.id) {
+              <li><strong>{{ item.title }}</strong><span>{{ item.body }}</span></li>
+            }
+          </ul>
+        </div>
+      </div>
+      <p class="talk-note">Si hay riesgo inmediato, no esperes: llamá al <a href="tel:911">911</a> o a la <a href="tel:08000767">Línea Vida 0800 0767</a>.</p>
+    </div>
+  </section>
+}

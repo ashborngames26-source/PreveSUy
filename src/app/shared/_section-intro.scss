@@ -1,14 +1,15 @@
 // Estilos compartidos: "section-intro". Se importan con @use en cada componente que los necesita.
 .section-intro h2 {
-  font-family:Fraunces,serif;
+  font-family:var(--font-display);
   font-weight:600;
-  letter-spacing:-.06em;
-  line-height:.94;
+  letter-spacing:-.015em;
+  line-height:1.06;
+  font-size:clamp(36px, 4.4vw, 54px);
 }
 
 .section-intro h2 i {
   color:var(--coral);
-  font-style:normal;
+  font-style:italic;
 }
 
 .section-intro {
@@ -20,14 +21,17 @@
 
 .section-intro h2 {
   margin:23px 0 0;
-  font-size:clamp(49px, 6vw, 78px);
+  font-size:clamp(36px, 4.4vw, 54px);
+  font-weight:600;
+  line-height:1.06;
 }
 
 .section-intro > p {
   max-width:390px;
   margin:0 0 4px;
-  font-size:17px;
-  line-height:1.5;
+  font-size:18px;
+  line-height:1.6;
+  color:rgba(var(--ink-rgb),.82);
 }
 
 @media (max-width:760px) {

@@ -6,7 +6,7 @@
   <div class="chart-scale"><span>800</span><span>600</span><span>400</span><span>0</span></div>
   <div class="bars">
     @for (item of data(); track item.year) {
-      <div class="bar-column" [class.latest]="item.year === 2025">
+      <div class="bar-column" [class.latest]="item.year === 2025" [style.--value-height]="barHeight(item.cases) + '%'">
         <span class="bar-value">{{ item.cases }}</span>
         <i [style.height.%]="barHeight(item.cases)"></i>
         <small>{{ item.year }}</small>

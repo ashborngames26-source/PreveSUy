@@ -6,7 +6,7 @@
 
 .site-header {
   border-bottom:1px solid var(--line);
-  background:rgba(248,243,233,.94);
+  background:rgba(var(--paper-rgb),.92);
   position:sticky;
   top:0;
   z-index:8;
@@ -14,7 +14,7 @@
 }
 
 .nav-bar {
-  min-height:80px;
+  min-height:76px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -25,7 +25,7 @@
   align-items:center;
   gap:11px;
   font-weight:700;
-  letter-spacing:-.05em;
+  letter-spacing:-.01em;
 }
 
 .brand-symbol {
@@ -41,42 +41,48 @@
 }
 
 .brand-name {
-  font-size:20px;
+  font-size:22px;
+  font-family:var(--font-display);
 }
 
 .brand-name em {
   color:var(--coral);
-  font-family:Fraunces,serif;
-  font-size:24px;
-  font-style:normal;
+  font-family:var(--font-display);
+  font-size:22px;
+  font-style:italic;
 }
 
 .main-nav {
   display:flex;
   align-items:center;
-  gap:32px;
-  font-size:13px;
-  font-weight:700;
+  gap:30px;
+  font-size:15.5px;
+  font-weight:600;
 }
 
 .main-nav a:hover {
-  color:var(--coral);
+  color:var(--teal);
 }
 
 .nav-help {
-  border:1px solid var(--ink);
-  padding:11px 14px;
+  border:0;
+  padding:11px 20px;
+  border-radius:var(--radius-pill);
+  background:var(--coral);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(187,75,51,.28);
 }
 
 .nav-help span {
-  color:var(--coral);
+  color:#fff;
   margin-right:5px;
 }
 
 .nav-access {
-  border:1px solid var(--coral);
-  padding:11px 14px;
-  color:var(--coral);
+  border:1.5px solid var(--teal);
+  padding:10px 20px;
+  color:var(--teal-dark);
+  border-radius:var(--radius-pill);
 }
 
 .nav-access span {
@@ -98,7 +104,7 @@
   background:var(--ink);
 }
 
-@media (max-width:760px) {
+@media (max-width:920px) {
   .nav-bar {
     min-height:70px;
   }
@@ -119,7 +125,7 @@
     padding:9px;
     background:var(--paper);
     border:1px solid var(--line);
-    box-shadow:0 12px 24px rgba(23,61,59,.12);
+    box-shadow:0 12px 24px rgba(var(--ink-rgb),.12);
   }
 
   .main-nav.is-open {
@@ -137,5 +143,16 @@
 
   .nav-help {
     border:0;
+  }
+}
+
+@media (max-width:1100px) {
+  .main-nav {
+    gap:20px;
+  }
+
+  .nav-help,
+  .nav-access {
+    padding-inline:15px;
   }
 }

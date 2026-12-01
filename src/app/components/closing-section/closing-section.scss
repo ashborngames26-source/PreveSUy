@@ -7,15 +7,16 @@
 }
 
 .closing-section h2 {
-  font-family:Fraunces,serif;
+  font-family:var(--font-display);
   font-weight:600;
-  letter-spacing:-.06em;
-  line-height:.94;
+  letter-spacing:-.015em;
+  line-height:1.06;
+  font-size:clamp(38px, 4.8vw, 60px);
 }
 
 .closing-section {
   padding:89px 0;
-  background:var(--coral);
+  background:linear-gradient(135deg, #a8412b 0%, #bb4b33 55%, #c9644a 100%);
   color:#fff;
 }
 
@@ -27,18 +28,20 @@
 
 .closing-section h2 {
   margin:23px 0 0;
-  font-size:clamp(53px, 6vw, 78px);
+  font-size:clamp(38px, 4.8vw, 60px);
+  font-weight:600;
+  line-height:1.06;
 }
 
 .closing-section h2 i {
-  color:#fff0c5;
-  font-style:normal;
+  color:#fbe9b7;
+  font-style:italic;
 }
 
 .closing-copy {
   align-self:end;
   max-width:380px;
-  font-size:17px;
+  font-size:18.5px;
   line-height:1.5;
 }
 

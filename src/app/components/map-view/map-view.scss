@@ -11,8 +11,9 @@
   margin:24px auto 8px;
   padding:18px 20px 12px;
   border:1px solid rgba(255,255,255,.16);
-  background:#e6eee8;
+  background:#eef4f0;
   color:var(--ink);
+  border-radius:24px;
 }
 
 .public-uruguay-map {
@@ -32,7 +33,7 @@
 
 .public-map-department path {
   fill:#93bba9;
-  stroke:#f8f3e9;
+  stroke:var(--paper);
   stroke-width:1.15;
   stroke-linejoin:round;
   vector-effect:non-scaling-stroke;
@@ -51,15 +52,15 @@
 .public-map-department:focus path,
 .public-map-department.active path {
   fill:var(--coral);
-  filter:drop-shadow(0 2px 3px rgba(23,61,59,.3));
+  filter:drop-shadow(0 2px 3px rgba(var(--ink-rgb),.3));
 }
 
 .public-map-department text {
   fill:var(--deep);
-  font:700 9px "DM Sans",sans-serif;
+  font:700 9px var(--font-body);
   text-anchor:middle;
   paint-order:stroke;
-  stroke:#edf5ee;
+  stroke:#f3f8f4;
   stroke-width:2px;
   stroke-linejoin:round;
   pointer-events:none;
@@ -74,8 +75,8 @@
 
 .public-map-credit {
   margin-top:8px;
-  color:rgba(23,61,59,.58);
-  font-size:9px;
+  color:rgba(var(--ink-rgb),.58);
+  font-size:11px;
   text-align:center;
 }
 
@@ -87,6 +88,7 @@
   place-items:center;
   padding:20px;
   background:rgba(10,35,35,.52);
+  border-radius:24px;
 }
 
 .public-map-popup {
@@ -96,6 +98,7 @@
   background:var(--paper);
   color:var(--ink);
   box-shadow:0 16px 45px rgba(0,0,0,.28);
+  border-radius:24px;
 }
 
 .public-map-popup header {
@@ -108,15 +111,15 @@
 }
 
 .public-map-popup header small {
-  color:#fff0c5;
-  font-size:9px;
+  color:#fbe9b7;
+  font-size:11px;
   font-weight:700;
   letter-spacing:.12em;
 }
 
 .public-map-popup h4 {
   margin:5px 0 0;
-  font:600 26px Fraunces,serif;
+  font:600 26px var(--font-display);
 }
 
 .public-map-popup header button {
@@ -127,6 +130,7 @@
   color:#fff;
   font-size:22px;
   cursor:pointer;
+  border-radius:50%;
 }
 
 .public-map-table {
@@ -144,13 +148,13 @@
 }
 
 .public-map-table-head {
-  color:rgba(23,61,59,.58);
-  font-size:9px;
+  color:rgba(var(--ink-rgb),.58);
+  font-size:11px;
   text-transform:uppercase;
 }
 
 .public-map-table-row {
-  font-size:12px;
+  font-size:13.5px;
 }
 
 .public-map-table-row b {
@@ -166,11 +170,11 @@
 .map-error {
   margin:12px 0;
   text-align:center;
-  font-size:12px;
+  font-size:13.5px;
 }
 
 .map-error {
-  color:#8a3224;
+  color:#9c3b27;
 }
 
 @media (max-width:760px) {

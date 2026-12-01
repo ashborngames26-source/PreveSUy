@@ -25,12 +25,12 @@ if (!missing.includes('national_stats') || !missing.includes('users')) {
 }
 
 const statements = [];
-const copy = (table, columns, { replace = false, where = '' } = {}) => {
+const copy = (table, columns, { deleteWhere = null, where = '' } = {}) => {
   if (!tableExists(table)) { console.log(`- ${table}: no existe en la base local, se omite.`); return 0; }
   const available = read(`PRAGMA table_info(${table})`).map((column) => column.name);
   const used = columns.filter((column) => available.includes(column));
   const rows = read(`SELECT ${used.join(', ')} FROM ${table} ${where}`);
-  if (replace) statements.push({ sql: `DELETE FROM ${table}`, args: [] });
+  if (deleteWhere !== null) statements.push({ sql: `DELETE FROM ${table}${deleteWhere ? ` WHERE ${deleteWhere}` : ''}`, args: [] });
   const sql = `INSERT OR REPLACE INTO ${table} (${used.join(', ')}) VALUES (${used.map(() => '?').join(', ')})`;
   for (const row of rows) statements.push({ sql, args: used.map((column) => row[column] ?? null) });
   console.log(`- ${table}: ${rows.length} filas`);
@@ -40,10 +40,10 @@ const copy = (table, columns, { replace = false, where = '' } = {}) => {
 console.log(`Leyendo ${sourcePath}...`);
 copy('national_stats', ['year', 'cases', 'rate']);
 copy('department_stats', ['department', 'year', 'cases', 'rate']);
-// Estas tablas se reemplazan completas para no duplicar los datos iniciales que ya cargó la aplicación.
-copy('content_items', ['id', 'section', 'title', 'body', 'sort_order', 'active'], { replace: true });
-copy('resources', ['id', 'name', 'phone', 'description', 'priority', 'active'], { replace: true });
-copy('news_items', ['id', 'title', 'summary', 'body', 'published_at', 'active'], { replace: true });
+// Estas tablas se reemplazan para no duplicar los datos iniciales que ya cargó la aplicación (el contenido nuevo —mitos, fuentes, etc.— se conserva).
+copy('content_items', ['id', 'section', 'title', 'body', 'sort_order', 'active', 'url'], { deleteWhere: "section IN ('risk', 'protective', 'response')", where: "WHERE section IN ('risk', 'protective', 'response')" });
+copy('resources', ['id', 'name', 'phone', 'description', 'priority', 'active'], { deleteWhere: '' });
+copy('news_items', ['id', 'title', 'summary', 'body', 'published_at', 'active'], { deleteWhere: '' });
 // El owner NO se copia: su contraseña antigua estaba publicada. Se crea con OWNER_PASSWORD.
 copy('users', ['id', 'username', 'password_hash', 'display_name', 'role', 'status', 'created_at', 'approved_at'], { where: "WHERE role <> 'owner'" });
 

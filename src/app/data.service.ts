@@ -5,9 +5,12 @@ import { createUruguayMapShapes, DepartmentMapShape } from './uruguay-map';
 
 export type NationalStat = { year: number; cases: number; rate: number | null };
 export type DepartmentStat = { department: string; year: number; cases: number | null; rate: number | null };
-export type ContentItem = { id: number; section: string; title: string; body: string; sort_order: number; active: number };
+export type ContentItem = { id: number; section: string; title: string; body: string; sort_order: number; active: number; url: string | null };
 export type Resource = { id: number; name: string; phone: string; description: string; priority: string; active: number };
-export type NewsItem = { id: number; title: string; summary: string; body: string; published_at: string; active: number };
+export type NewsItem = { id: number; title: string; summary: string; body: string; published_at: string; active: number; image_url: string | null; image_alt: string | null; source_name: string | null; source_url: string | null };
+/** Datos editables de una noticia (la imagen se maneja aparte). */
+export type NewsPayload = { title: string; summary: string; body: string; publishedAt: string; sourceName: string; sourceUrl: string; imageAlt: string };
+type AdminResponse = { ok: boolean; data: PublicData };
 export type PublicData = { national: NationalStat[]; departments: DepartmentStat[]; content: ContentItem[]; resources: Resource[]; news: NewsItem[] };
 export type AuthUser = { id: number; username: string; displayName: string; role: 'owner' | 'admin'; status: string; approvedAt?: string | null };
 export type UserPage = { users: AuthUser[]; total: number; page: number; pageSize: number };
@@ -61,11 +64,11 @@ export class DataService {
     return this.http.delete<{ ok: boolean; data: PublicData }>(`/api/admin/department/${encodeURIComponent(department)}/${year}`, { headers: this.headers(key) });
   }
 
-  addContent(key: string, section: string, title: string, body: string): Observable<{ ok: boolean; data: PublicData }> {
-    return this.http.post<{ ok: boolean; data: PublicData }>('/api/admin/content', { section, title, body, sortOrder: 1 }, { headers: this.headers(key) });
+  addContent(key: string, section: string, title: string, body: string, url: string): Observable<{ ok: boolean; data: PublicData }> {
+    return this.http.post<{ ok: boolean; data: PublicData }>('/api/admin/content', { section, title, body, url }, { headers: this.headers(key) });
   }
 
-  saveContent(key: string, item: Pick<ContentItem, 'id' | 'title' | 'body' | 'active'>): Observable<{ ok: boolean; data: PublicData }> {
+  saveContent(key: string, item: Pick<ContentItem, 'id' | 'title' | 'body' | 'active' | 'url'>): Observable<{ ok: boolean; data: PublicData }> {
     return this.http.put<{ ok: boolean; data: PublicData }>(`/api/admin/content/${item.id}`, item, { headers: this.headers(key) });
   }
 
@@ -85,12 +88,21 @@ export class DataService {
     return this.http.delete<{ ok: boolean; data: PublicData }>(`/api/admin/resources/${id}`, { headers: this.headers(key) });
   }
 
-  addNews(key: string, title: string, summary: string, body: string, publishedAt: string): Observable<{ ok: boolean; data: PublicData }> {
-    return this.http.post<{ ok: boolean; data: PublicData }>('/api/admin/news', { title, summary, body, publishedAt }, { headers: this.headers(key) });
+  addNews(key: string, news: NewsPayload, imageId: number | null): Observable<AdminResponse> {
+    return this.http.post<AdminResponse>('/api/admin/news', { ...news, imageId }, { headers: this.headers(key) });
   }
 
-  saveNews(key: string, item: Pick<NewsItem, 'id' | 'title' | 'summary' | 'body' | 'published_at' | 'active'>): Observable<{ ok: boolean; data: PublicData }> {
-    return this.http.put<{ ok: boolean; data: PublicData }>(`/api/admin/news/${item.id}`, { title: item.title, summary: item.summary, body: item.body, publishedAt: item.published_at, active: item.active }, { headers: this.headers(key) });
+  saveNews(key: string, id: number, news: NewsPayload, active: number): Observable<AdminResponse> {
+    return this.http.put<AdminResponse>(`/api/admin/news/${id}`, { ...news, active }, { headers: this.headers(key) });
+  }
+
+  /** Sube una imagen ya reducida (base64 sin prefijo) y devuelve su id. */
+  uploadImage(key: string, mime: string, data: string): Observable<{ id: number; url: string }> {
+    return this.http.post<{ id: number; url: string }>('/api/admin/images', { mime, data }, { headers: this.headers(key) });
+  }
+
+  setNewsImage(key: string, id: number, imageId: number | null, imageAlt: string): Observable<AdminResponse> {
+    return this.http.patch<AdminResponse>(`/api/admin/news/${id}/image`, { imageId, imageAlt }, { headers: this.headers(key) });
   }
 
   deleteNews(key: string, id: number): Observable<{ ok: boolean; data: PublicData }> {

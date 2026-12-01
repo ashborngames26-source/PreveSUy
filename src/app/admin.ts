@@ -1,5 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AuthUser, ContentItem, DataService, DepartmentStat, NationalStat, NewsItem, PublicData, Resource } from './data.service';
+import { firstValueFrom } from 'rxjs';
+import { AuthUser, ContentItem, DataService, DepartmentStat, NationalStat, NewsItem, NewsPayload, PublicData, Resource } from './data.service';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -38,6 +39,19 @@ export class AdminComponent {
   protected readonly resources = computed(() => this.data()?.resources ?? []);
   protected readonly news = computed(() => this.data()?.news ?? []);
   protected readonly today = new Date().toLocaleDateString('en-CA');
+  protected readonly newsImage = signal<{ id: number; url: string } | null>(null);
+  protected readonly imageBusy = signal(false);
+  protected readonly sectionOptions = [
+    { value: 'risk', label: 'Factor de riesgo' },
+    { value: 'protective', label: 'Factor protector' },
+    { value: 'response', label: 'Qué hacer ante el riesgo' },
+    { value: 'myth', label: 'Mito y realidad' },
+    { value: 'talk_do', label: 'Cómo conversar: qué decir y hacer' },
+    { value: 'talk_avoid', label: 'Cómo conversar: qué evitar' },
+    { value: 'source', label: 'Fuente oficial (con enlace)' },
+    { value: 'note', label: 'Nota para leer los datos' },
+    { value: 'date', label: 'Fecha para recordar' },
+  ];
   protected readonly nationalDrafts = signal<NationalDraft[]>([{ id: 1, year: '', cases: '', rate: '' }]);
   protected readonly departmentDrafts = signal<DepartmentDraft[]>([{ id: 1, department: '', year: '', cases: '', rate: '' }]);
 
@@ -104,14 +118,25 @@ export class AdminComponent {
     this.dataService.deleteDepartment(this.key, row.department, row.year).subscribe((response) => this.complete(response.data, 'Registro departamental eliminado.'));
   }
 
-  protected addContent(event: Event): void {
-    event.preventDefault();
-    const fields = new FormData(event.target as HTMLFormElement);
-    this.dataService.addContent(this.key, String(fields.get('section')), String(fields.get('title')), String(fields.get('body'))).subscribe((response) => this.complete(response.data, 'Contenido agregado.'));
+  protected sectionLabel(section: string): string {
+    return this.sectionOptions.find((option) => option.value === section)?.label ?? section;
   }
 
-  protected updateContent(item: ContentItem, title: string, body: string): void {
-    this.dataService.saveContent(this.key, { id: item.id, title, body, active: item.active }).subscribe((response) => this.complete(response.data, 'Contenido actualizado.'));
+  protected addContent(event: Event): void {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    const fields = new FormData(form);
+    this.dataService.addContent(this.key, String(fields.get('section')), String(fields.get('title')), String(fields.get('body')), String(fields.get('url') ?? '')).subscribe({
+      next: (response) => { form.reset(); this.complete(response.data, 'Contenido agregado.'); },
+      error: this.requestError('No se pudo guardar el contenido.'),
+    });
+  }
+
+  protected updateContent(item: ContentItem, title: string, body: string, url: string): void {
+    this.dataService.saveContent(this.key, { id: item.id, title, body, active: item.active, url }).subscribe({
+      next: (response) => this.complete(response.data, 'Contenido actualizado.'),
+      error: this.requestError('No se pudo actualizar el contenido.'),
+    });
   }
 
   protected removeContent(id: number): void {
@@ -136,21 +161,131 @@ export class AdminComponent {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
     const fields = new FormData(form);
-    this.dataService.addNews(this.key, String(fields.get('title') ?? ''), String(fields.get('summary') ?? ''), String(fields.get('body') ?? ''), String(fields.get('publishedAt') || this.today)).subscribe({
-      next: (response) => { form.reset(); const date = form.elements.namedItem('publishedAt'); if (date instanceof HTMLInputElement) date.value = this.today; this.complete(response.data, 'Noticia publicada.'); },
-      error: (error: { error?: { message?: string } }) => { const message = error.error?.message ?? 'No se pudo guardar la noticia.'; this.message.set(message); this.showError(message); },
+    const news: NewsPayload = {
+      title: String(fields.get('title') ?? ''),
+      summary: String(fields.get('summary') ?? ''),
+      body: String(fields.get('body') ?? ''),
+      publishedAt: String(fields.get('publishedAt') || this.today),
+      sourceName: String(fields.get('sourceName') ?? ''),
+      sourceUrl: String(fields.get('sourceUrl') ?? ''),
+      imageAlt: String(fields.get('imageAlt') ?? ''),
+    };
+    this.dataService.addNews(this.key, news, this.newsImage()?.id ?? null).subscribe({
+      next: (response) => {
+        form.reset();
+        const date = form.elements.namedItem('publishedAt');
+        if (date instanceof HTMLInputElement) date.value = this.today;
+        this.newsImage.set(null);
+        this.complete(response.data, 'Noticia publicada.');
+      },
+      error: this.requestError('No se pudo guardar la noticia.'),
     });
   }
 
-  protected updateNews(item: NewsItem, title: string, summary: string, body: string, publishedAt: string): void {
-    this.dataService.saveNews(this.key, { id: item.id, title, summary, body, published_at: publishedAt, active: item.active }).subscribe({
+  protected updateNews(item: NewsItem, title: string, summary: string, body: string, publishedAt: string, sourceName: string, sourceUrl: string, imageAlt: string): void {
+    this.dataService.saveNews(this.key, item.id, { title, summary, body, publishedAt, sourceName, sourceUrl, imageAlt }, item.active).subscribe({
       next: (response) => this.complete(response.data, 'Noticia actualizada.'),
-      error: (error: { error?: { message?: string } }) => { const message = error.error?.message ?? 'No se pudo actualizar la noticia.'; this.message.set(message); this.showError(message); },
+      error: this.requestError('No se pudo actualizar la noticia.'),
     });
   }
 
   protected removeNews(id: number): void {
     this.dataService.deleteNews(this.key, id).subscribe((response) => this.complete(response.data, 'Noticia eliminada.'));
+  }
+
+  /** Imagen para una noticia nueva: se reduce en el navegador, se sube y queda lista para publicarse con la noticia. */
+  protected async onNewsImage(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.imageBusy.set(true);
+    try {
+      this.newsImage.set(await this.uploadImageFile(file));
+    } catch (error) {
+      this.fail(error, 'No se pudo cargar la imagen.');
+    } finally {
+      this.imageBusy.set(false);
+    }
+  }
+
+  protected clearNewsImage(): void {
+    this.newsImage.set(null);
+  }
+
+  /** Cambia la imagen de una noticia ya publicada. */
+  protected async replaceNewsImage(item: NewsItem, event: Event, imageAlt: string): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!imageAlt.trim()) { this.showError('Escribí primero una descripción breve de la imagen.'); return; }
+    this.imageBusy.set(true);
+    try {
+      const image = await this.uploadImageFile(file);
+      this.dataService.setNewsImage(this.key, item.id, image.id, imageAlt.trim()).subscribe({
+        next: (response) => this.complete(response.data, 'Imagen actualizada.'),
+        error: this.requestError('No se pudo actualizar la imagen.'),
+      });
+    } catch (error) {
+      this.fail(error, 'No se pudo cargar la imagen.');
+    } finally {
+      this.imageBusy.set(false);
+    }
+  }
+
+  protected removeNewsImage(item: NewsItem): void {
+    this.dataService.setNewsImage(this.key, item.id, null, '').subscribe({
+      next: (response) => this.complete(response.data, 'Imagen quitada.'),
+      error: this.requestError('No se pudo quitar la imagen.'),
+    });
+  }
+
+  private async uploadImageFile(file: File): Promise<{ id: number; url: string }> {
+    const { mime, data } = await this.prepareImage(file);
+    const response = await firstValueFrom(this.dataService.uploadImage(this.key, mime, data));
+    return { id: response.id, url: response.url };
+  }
+
+  /** Reduce la imagen a un máximo de 1600 px y la convierte a JPG liviano (menos de 1 MB). */
+  private async prepareImage(file: File): Promise<{ mime: string; data: string }> {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Elegí una imagen JPG, PNG o WebP.');
+    const bitmap = await createImageBitmap(file);
+    try {
+      for (const [maxSide, quality] of [[1600, 0.82], [1400, 0.72], [1200, 0.62]] as const) {
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Tu navegador no puede procesar la imagen.');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if (blob && blob.size <= 1_000_000) return { mime: 'image/jpeg', data: await this.toBase64(blob) };
+      }
+    } finally {
+      bitmap.close();
+    }
+    throw new Error('La imagen sigue siendo demasiado pesada. Probá con una más pequeña.');
+  }
+
+  private async toBase64(blob: Blob): Promise<string> {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+    return btoa(binary);
+  }
+
+  private requestError(fallback: string): (error: { error?: { message?: string } }) => void {
+    return (error) => this.fail(error, fallback);
+  }
+
+  private fail(error: unknown, fallback: string): void {
+    const message = error instanceof Error ? error.message : ((error as { error?: { message?: string } })?.error?.message ?? fallback);
+    this.message.set(message);
+    this.showError(message);
   }
 
   protected addNationalDraft(): void { this.nationalDrafts.update((rows) => [...rows, { id: Date.now(), year: '', cases: '', rate: '' }]); }
